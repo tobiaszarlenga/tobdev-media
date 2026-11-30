@@ -1,0 +1,191 @@
+{
+ "etiqueta": "TIP #4",
+ "fuente": "Documentación oficial de Claude Code · Checkpointing",
+ "acento": "#D97757",
+ "tema": "grilla",
+ "musica": "suave",
+ "voz_archivo": "/tmp/voz-2026-11-30.mp3",
+ "beats": [
+  {
+   "texto": "{Claude Code|Claude Code} te *rompió* el proyecto. No toques nada todavía.",
+   "escena": {
+    "tipo": "glitch",
+    "por_linea": 2,
+    "etiqueta": "SESIÓN · 14:32"
+   }
+  },
+  {
+   "texto": "Apretá {Esc|escape} *dos veces*, con el cuadro vacío, o escribí {/rewind|barra riuáind}.",
+   "escena": {
+    "tipo": "terminal",
+    "titulo": "claude — ~/mi-tienda",
+    "lineas": [
+     {
+      "tipo": "cmd",
+      "texto": "/rewind",
+      "en": "escribí"
+     },
+     {
+      "tipo": "out",
+      "texto": "Elegí a qué mensaje volver",
+      "en": "escribí"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Antes de cada mensaje que le mandás, guarda un *punto de control* de tu código.",
+   "escena": {
+    "tipo": "linea_tiempo",
+    "hitos": [
+     {
+      "anio": "14:02",
+      "texto": "Agregá el *login*",
+      "en": "cada"
+     },
+     {
+      "anio": "14:15",
+      "texto": "Cambiá los colores",
+      "en": "mandás"
+     },
+     {
+      "anio": "14:30",
+      "texto": "Refactorizá *todo*",
+      "en": "control"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Elegís el mensaje, y qué querés recuperar: el *código*, la conversación, o las dos cosas.",
+   "escena": {
+    "tipo": "chips",
+    "estilo": "etiqueta",
+    "items": [
+     {
+      "texto": "Restaurar código",
+      "icono": "codigo",
+      "en": "código"
+     },
+     {
+      "texto": "Restaurar conversación",
+      "icono": "chat",
+      "en": "conversación"
+     },
+     {
+      "texto": "Las dos cosas",
+      "icono": "check",
+      "en": "dos"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Si restaurás solo el código, los archivos *vuelven* a como estaban, y la charla sigue.",
+   "escena": {
+    "tipo": "diff",
+    "titulo_a": "Ahora",
+    "titulo_b": "Restaurado",
+    "lineas": [
+     {
+      "a": "total = precio * 0",
+      "b": "total = precio * cant",
+      "en": "archivos"
+     },
+     {
+      "a": "// sin login",
+      "b": "login(usuario)",
+      "en": "vuelven"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Ojo: un archivo que cambió *solo* un comando de la terminal, no se guarda.",
+   "escena": {
+    "tipo": "balanza",
+    "a": {
+     "texto": "Editado por Claude",
+     "flecha": "Vuelve"
+    },
+    "b": {
+     "texto": "Solo por terminal",
+     "flecha": "No vuelve"
+    },
+    "en": "terminal",
+    "nota": "rm · mv · scripts: usá Git"
+   }
+  },
+  {
+   "texto": "Y no reemplaza a {Git|guit}: es para volver rápido, *dentro* de la sesión.",
+   "escena": {
+    "tipo": "comparacion",
+    "antes": {
+     "titulo": "Git",
+     "items": [
+      "Historial permanente",
+      "Para trabajar en equipo"
+     ],
+     "en": "Git",
+     "icono": "codigo"
+    },
+    "despues": {
+     "titulo": "/rewind",
+     "logo": "claude",
+     "items": [
+      "Volver rápido",
+      "Dentro de la sesión"
+     ],
+     "en": "volver"
+    }
+   }
+  },
+  {
+   "texto": "Los puntos se guardan con la conversación: si la retomás otro día, podés volver igual.",
+   "escena": {
+    "tipo": "calendario",
+    "mes": "Noviembre",
+    "anio": 2026,
+    "inicio": 6,
+    "cantidad": 30,
+    "marcas": [
+     {
+      "dia": 27,
+      "texto": "Sesión",
+      "en": "conversación"
+     },
+     {
+      "dia": 30,
+      "texto": "Retomás",
+      "en": "retomás"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Guardalo para la próxima vez que algo se rompa, y hacé *clic* sin miedo.",
+   "escena": {
+    "tipo": "cuenta",
+    "boton": "Restaurar código",
+    "etiqueta": "FRAMES PARA VOLVER",
+    "progreso": [
+     0,
+     1
+    ],
+    "desde": 90,
+    "hasta": 0,
+    "clic": true,
+    "en": "clic",
+    "confirmado": "Restaurado"
+   }
+  },
+  {
+   "texto": "Seguí a {@tobdev.ia|tob dev} para más tips de {Claude Code|Claude Code}.",
+   "escena": {
+    "tipo": "cierre",
+    "sub": "Tips de Claude Code",
+    "cta": "Guardalo"
+   }
+  }
+ ]
+}
