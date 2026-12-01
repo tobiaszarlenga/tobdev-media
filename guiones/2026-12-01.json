@@ -1,0 +1,191 @@
+{
+ "etiqueta": "1 DIC",
+ "fuente": "Google · notas de la API de Gemini",
+ "acento": "#4285F4",
+ "tema": "neon",
+ "musica": "urgente",
+ "voz_archivo": "/tmp/voz-2026-12-01.mp3",
+ "beats": [
+  {
+   "texto": "Si tu {app|ap} usa *{Gemini 2.5|yémini dos punto cinco}*, desde hoy te contesta *otro modelo*.",
+   "escena": {
+    "tipo": "impacto",
+    "logo": "gemini",
+    "por_linea": 2
+   }
+  },
+  {
+   "texto": "{Google|gugol} lo avisó en las notas de su {API|a pe i}: desde el primero de diciembre, esos pedidos se *redirigen solos*.",
+   "escena": {
+    "tipo": "titular",
+    "titulo": "Gemini 2.5 Pro y 2.5 Flash pasan a *otros modelos*",
+    "bajada": "Desde el 1 de diciembre, los pedidos se redirigen automáticamente",
+    "medio": "Google · notas de la API de Gemini",
+    "fecha": "1 DIC",
+    "etiqueta": "DESDE HOY",
+    "en": "redirigen",
+    "logo": "google"
+   }
+  },
+  {
+   "texto": "El {2.5 Pro|dos punto cinco pro} pasa a {3.8 Flash|tres punto ocho flash}, y el {2.5 Flash|dos punto cinco flash} pasa a {3.5 Flash-Lite|tres punto cinco flash lait}.",
+   "escena": {
+    "tipo": "marcas",
+    "union": "flecha",
+    "titulo": "Lo que pedís → lo que te responde",
+    "logos": [
+     {
+      "marca": "gemini",
+      "texto": "gemini-2.5-pro",
+      "estado": "Hasta el 30/11",
+      "ok": false,
+      "en": "2.5 Pro"
+     },
+     {
+      "marca": "gemini",
+      "texto": "gemini-3.8-flash",
+      "estado": "Desde hoy",
+      "ok": true,
+      "en": "3.8 Flash"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "No te salta *ningún error*: la respuesta sigue llegando, pero de otro modelo, y se cobra a su precio.",
+   "escena": {
+    "tipo": "interruptor",
+    "ruta": "Tu app › Modelo",
+    "titulo": "gemini-2.5-pro",
+    "sub": "Desde el 1/12 responde gemini-3.8-flash",
+    "desde": "on",
+    "texto_on": "2.5 PRO",
+    "texto_off": "3.8 FLASH",
+    "en": "otro",
+    "nota": "Sin aviso de error"
+   }
+  },
+  {
+   "texto": "Ojo con la plata: el {3.8 Flash|tres punto ocho flash} tiene precio de lanzamiento hasta fin de año, y en enero *se duplica*.",
+   "escena": {
+    "tipo": "planes",
+    "planes": [
+     {
+      "nombre": "Hasta el 31/12",
+      "precio": "US$ 0,75",
+      "detalle": "por millón de tokens de entrada · US$ 3,75 de salida",
+      "en": "lanzamiento"
+     },
+     {
+      "nombre": "Desde el 1/1/2027",
+      "precio": "US$ 1,50",
+      "detalle": "por millón de tokens de entrada · US$ 7,50 de salida",
+      "destacado": true,
+      "tag": "El doble",
+      "en": "duplica"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Y algunos pedidos sí fallan: si mandás {thinking_budget|zinking bayet} o {candidate_count|candideit caunt}, te devuelve un *{error 400|error cuatrocientos}*.",
+   "escena": {
+    "tipo": "terminal",
+    "titulo": "mi-bot — llamada a la API",
+    "lineas": [
+     {
+      "tipo": "cmd",
+      "texto": "model: gemini-2.5-pro",
+      "en": "fallan"
+     },
+     {
+      "tipo": "out",
+      "texto": "thinking_budget: 1024",
+      "en": "thinking_budget"
+     },
+     {
+      "tipo": "out",
+      "texto": "candidate_count: 2",
+      "en": "candidate_count"
+     },
+     {
+      "tipo": "out",
+      "texto": "HTTP 400",
+      "en": "400"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Lo que conviene: cambiar el modelo a mano, sacar esos parámetros, y probarlo con *casos reales*.",
+   "escena": {
+    "tipo": "firma",
+    "titulo": "Migración a Gemini 3.8 Flash",
+    "lineas": [
+     "Modelo cambiado a mano",
+     "Parámetros viejos fuera",
+     "Probado con casos reales"
+    ],
+    "etiqueta": "Revisado por",
+    "nombre": "vos",
+    "en": "reales"
+   }
+  },
+  {
+   "texto": "Y volver al nombre viejo *ya no sirve*: ese nombre ahora apunta al modelo nuevo.",
+   "escena": {
+    "tipo": "codigo",
+    "archivo": "config.py",
+    "lineas": [
+     {
+      "texto": "# volver atrás no es volver atrás",
+      "en": "volver"
+     },
+     {
+      "texto": "MODELO = \"gemini-2.5-pro\"",
+      "en": "nombre"
+     },
+     {
+      "texto": "# responde: gemini-3.8-flash",
+      "en": "apunta",
+      "marcar": true
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Si el bot de tu negocio empezó a contestar distinto, puede ser esto. ¿Ya lo migraste? Contame en los comentarios.",
+   "escena": {
+    "tipo": "bandeja",
+    "app": "Soporte · Bandeja de entrada",
+    "items": [
+     {
+      "de": "Cliente Demo",
+      "asunto": "El bot responde distinto",
+      "texto": "Desde hoy las respuestas cambiaron de formato",
+      "hora": "10:12",
+      "en": "distinto"
+     },
+     {
+      "de": "Sofi (ventas)",
+      "asunto": "¿Cambiaron algo?",
+      "texto": "El asistente ya no arma la lista como antes",
+      "hora": "10:40",
+      "en": "esto"
+     }
+    ],
+    "marcar": 0,
+    "sello": "REVISAR",
+    "en": "migraste"
+   }
+  },
+  {
+   "texto": "Seguí a {@tobdev.ia|tob dev}, para enterarte antes de que te pase.",
+   "escena": {
+    "tipo": "cierre",
+    "sub": "Noticias de IA para tu negocio",
+    "lema": "PÁGINAS · SISTEMAS · IA"
+   }
+  }
+ ]
+}
