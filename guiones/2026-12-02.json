@@ -1,0 +1,175 @@
+{
+  "etiqueta": "HISTORIA #4",
+  "fuente": "Dartmouth College · Rockefeller Archive Center",
+  "acento": "#B48CFF",
+  "tema": "editorial",
+  "musica": "retro",
+  "transiciones": [
+    "flash",
+    "rise",
+    "whip",
+    "wipe",
+    "iris",
+    "swing",
+    "zoom",
+    "wipe",
+    "rise",
+    "zoom"
+  ],
+  "beats": [
+    {
+      "texto": "El nombre *inteligencia artificial* nació en un pedido de plata de {13.500 dólares|trece mil quinientos dólares}.",
+      "escena": {
+        "tipo": "numero",
+        "valor": 13500,
+        "prefijo": "US$ ",
+        "etiqueta": "el pedido donde nació el *nombre*",
+        "en": "13.500"
+      }
+    },
+    {
+      "texto": "En {1955|mil novecientos cincuenta y cinco}, {John McCarthy|yon mac cárti}, profesor en {Dartmouth|dártmuz}, quería juntar gente para estudiar *máquinas que piensen*.",
+      "escena": {
+        "tipo": "carta",
+        "remitente": "1955",
+        "para": "Fundación Rockefeller",
+        "asunto": "Proyecto de investigación de verano",
+        "texto": "Proponemos un estudio de 2 meses y 10 personas, durante el verano de 1956, sobre [[máquinas que piensan]].",
+        "firma": "J. McCarthy",
+        "boton": "Enviar propuesta",
+        "estado": "Enviada"
+      }
+    },
+    {
+      "texto": "En esa propuesta aparece, por primera vez, el nombre *inteligencia artificial*.",
+      "escena": {
+        "tipo": "titular",
+        "titulo": "Nace el nombre *inteligencia artificial*",
+        "bajada": "McCarthy, Minsky, Rochester y Shannon",
+        "medio": "Propuesta de Dartmouth",
+        "fecha": "1955",
+        "etiqueta": "PRIMERA VEZ",
+        "en": "primera"
+      }
+    },
+    {
+      "texto": "La firmaban cuatro: {McCarthy|mac cárti}, {Minsky|mínsqui}, {Rochester|róchester} y {Claude Shannon|Claude Shánon}.",
+      "escena": {
+        "tipo": "firma",
+        "titulo": "Propuesta de investigación · 1955",
+        "lineas": [
+          "J. McCarthy · Dartmouth College",
+          "M. L. Minsky",
+          "N. Rochester · IBM · C. E. Shannon · Bell Labs"
+        ],
+        "etiqueta": "Firmado por",
+        "nombre": "McCarthy · Minsky · Rochester · Shannon",
+        "en": "Shannon"
+      }
+    },
+    {
+      "texto": "La idea: todo lo que es aprender se puede describir tan bien que una máquina lo pueda *simular*.",
+      "escena": {
+        "tipo": "cita",
+        "texto": "Todo aspecto del aprendizaje puede, en principio, describirse con tanta precisión que una máquina pueda simularlo.",
+        "autor": "Propuesta de Dartmouth",
+        "cargo": "McCarthy, Minsky, Rochester y Shannon · 1955",
+        "en": "idea",
+        "en_autor": "simular"
+      }
+    },
+    {
+      "texto": "Y creían que un grupo elegido, en *un verano*, podía lograr un gran avance.",
+      "escena": {
+        "tipo": "reloj",
+        "antes": "Hoy",
+        "despues": "1 verano",
+        "en": "verano"
+      }
+    },
+    {
+      "texto": "A la Fundación {Rockefeller|rókefeler} le pidieron {13.500|trece mil quinientos}. Les ofrecieron {7.500|siete mil quinientos} y *cinco semanas*.",
+      "escena": {
+        "tipo": "tabla",
+        "titulo": "El pedido a la Fundación Rockefeller",
+        "columnas": [
+          "",
+          "Pidieron",
+          "Les ofrecieron"
+        ],
+        "filas": [
+          [
+            "Plata",
+            "US$ 13.500",
+            "US$ 7.500"
+          ],
+          [
+            "Tiempo",
+            "2 meses",
+            "5 semanas"
+          ]
+        ],
+        "marcar": 0,
+        "en": "ofrecieron"
+      }
+    },
+    {
+      "texto": "En el verano de {1956|mil novecientos cincuenta y seis} se juntaron. No resolvieron la inteligencia, pero le dieron *nombre a un campo*.",
+      "escena": {
+        "tipo": "balanza",
+        "a": {
+          "texto": "Resolver la inteligencia en un verano",
+          "flecha": "no pasó"
+        },
+        "b": {
+          "texto": "Darle nombre a un campo nuevo",
+          "flecha": "quedó"
+        },
+        "en": "pero",
+        "nota": "DARTMOUTH · VERANO DE 1956"
+      }
+    },
+    {
+      "texto": "Hoy se lo considera el nacimiento de la {IA|inteligencia artificial}. Setenta años después, usamos *el mismo nombre*.",
+      "escena": {
+        "tipo": "linea_tiempo",
+        "hitos": [
+          {
+            "anio": "1955",
+            "texto": "La propuesta usa el *nombre*",
+            "en": "Hoy"
+          },
+          {
+            "anio": "1956",
+            "texto": "El encuentro en *Dartmouth*",
+            "en": "nacimiento"
+          },
+          {
+            "anio": "2026",
+            "texto": "Seguimos usando *el mismo nombre*",
+            "en": "setenta"
+          }
+        ]
+      }
+    },
+    {
+      "texto": "¿Sabías de dónde salía el nombre? Contámelo en los *comentarios*.",
+      "escena": {
+        "tipo": "prompt",
+        "texto": "¿De dónde sale el nombre inteligencia artificial?",
+        "etiqueta": "Tu pregunta",
+        "estado": "Buscando en 1955…"
+      }
+    },
+    {
+      "texto": "Seguí a {@tobdev.ia|tob dev} para más historia de la tecnología.",
+      "escena": {
+        "tipo": "cierre",
+        "sub": "Historia de la tecnología",
+        "lema": "HISTORIA · IA · CURIOSIDADES"
+      }
+    }
+  ],
+  "velocidad": 1.12,
+  "voz_archivo": "/tmp/voz-2026-12-02.mp3"
+}
