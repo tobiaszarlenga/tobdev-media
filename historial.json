@@ -945,6 +945,32 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-02",
+   "pilar": "historia",
+   "serie": "HISTORIA #4",
+   "titulo": "1955-56: el nombre 'inteligencia artificial' aparece por primera vez en la propuesta de Dartmouth (McCarthy, Minsky, Rochester, Shannon); pidieron US$ 13.500 a la Fundación Rockefeller y les ofrecieron 7.500 y cinco semanas",
+   "url_fuente": "https://resource.rockarch.org/?p=22217",
+   "video": "videos/2026-12-02.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-7793026324319548128",
+   "acento": "#B48CFF",
+   "tema": "editorial",
+   "musica": "retro",
+   "escenas": [
+    "numero",
+    "carta",
+    "titular",
+    "firma",
+    "cita",
+    "reloj",
+    "tabla",
+    "balanza",
+    "linea_tiempo",
+    "prompt",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }
