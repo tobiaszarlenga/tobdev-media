@@ -23,7 +23,7 @@ MODEL_URLS = {
     "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
     "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
 }
-SCENE_TYPES = {"terminal", "linea_tiempo", "prompt", "capas", "flujo", "cursores", "chips", "frase", "lista", "reloj", "alerta", "numero",
+SCENE_TYPES = {"ilustracion", "terminal", "linea_tiempo", "prompt", "capas", "flujo", "cursores", "chips", "frase", "lista", "reloj", "alerta", "numero",
                "navegador", "celular", "grafico", "comparacion", "particulas", "cierre",
                # v2.1
                "imagen", "codigo", "pasos", "anillo", "titular", "cita", "tabla", "calendario", "planes",
@@ -255,14 +255,98 @@ def synth_external(guion, beats, path):
         return float(np.interp(t * SR / hop, ri, ej) * hop / SR)
 
     for b in beats:
+        b["_ref_dur"] = b["t_end"] - b["t_speech"]
         b["t_speech"] = m(b["t_speech"])
         b["t_end"] = m(b["t_end"])
         for w in b["words"]:
             w["t0"], w["t1"] = m(w["t0"]), m(w["t1"])
+    ext = anclar_pausas(guion, beats, ext)
+    for i, b in enumerate(beats):  # control: una frase dicha mucho más rápido o lento que lo esperado suele ser balbuceo
+        ref_d, d = b.get("_ref_dur", 0), b["t_end"] - b["t_speech"]
+        if ref_d > 0.8 and not (0.6 <= d / ref_d <= 1.9):
+            print(f"AVISO voz: el beat {i + 1} dura {d:.1f} s y debería rondar {ref_d:.1f} s; puede estar mal dicho "
+                  f"(balbuceo o palabras comidas). Escuchalo y regenerá solo esa frase: «{b['words'][0]['cap']} {b['words'][1]['cap'] if len(b['words']) > 1 else ''}…»")
     total = len(ext) / SR + 0.1
     track = np.zeros(int((total + 3) * SR), dtype=np.float32)
     track[: len(ext)] = ext
     return track, total
+
+
+def anclar_pausas(guion, beats, ext):
+    """v3: el DTW contra Kokoro a veces corre un cambio de frase 1-2 s (si la voz dice el texto distinto: años,
+    siglas). Acá cada cambio de beat se ancla a una pausa real del audio (la que mejor coincide, en orden), las
+    palabras de cada beat se reacomodan entre sus pausas y cada pausa entre frases se estira hasta `pausa_frases`
+    segundos (por defecto 0,42), así la voz respira y el corte de escena cae en el silencio."""
+    import numpy as np, librosa
+    n = len(beats)
+    if n < 2 or guion.get("pausa_frases") == 0:
+        return ext
+    voiced = librosa.effects.split(ext, top_db=34, frame_length=1024, hop_length=240)
+    gaps = [(a / SR, b / SR) for (_, a), (b, _) in zip(voiced[:-1], voiced[1:]) if (b - a) / SR >= 0.04]
+    est = [(beats[i - 1]["t_end"] + beats[i]["t_speech"]) / 2 for i in range(1, n)]
+    INF = 1e9
+    def cost(i, g):
+        c = abs((g[0] + g[1]) / 2 - est[i])
+        return INF if c > 2.6 else c - 1.2 * min(g[1] - g[0], 0.35)
+    m_, k_ = len(est), len(gaps)
+    dp = [[INF] * k_ for _ in range(m_)]; back = [[-1] * k_ for _ in range(m_)]
+    for j in range(k_):
+        dp[0][j] = cost(0, gaps[j])
+    for i in range(1, m_):
+        best, bj = INF, -1
+        for j in range(k_):
+            if j > 0 and dp[i - 1][j - 1] < best:
+                best, bj = dp[i - 1][j - 1], j - 1
+            cj = cost(i, gaps[j])
+            if best < INF and cj < INF:
+                dp[i][j], back[i][j] = best + cj, bj
+    if not k_ or min(dp[-1]) >= INF:
+        print("AVISO voz: no pude anclar las frases a pausas reales; quedan los tiempos del alineado")
+        return ext
+    j = int(np.argmin(dp[-1])); sel = [0] * m_
+    for i in range(m_ - 1, -1, -1):
+        sel[i] = j; j = back[i][j]
+    anchors = [gaps[j] for j in sel]
+    if os.environ.get("REEL_DEBUG"):
+        for i, ((ga, gb), e) in enumerate(zip(anchors, est), 1):
+            print(f"ANCLA beat {i}: pausa {ga:.2f}-{gb:.2f} ({(gb - ga) * 1000:.0f} ms), estimado {e:.2f}")
+    moved = [abs((a + b) / 2 - e) for (a, b), e in zip(anchors, est)]
+    if max(moved) > 0.25:
+        print(f"VOZ anclada a pausas reales: {sum(x > 0.25 for x in moved)} cambio(s) de frase corregido(s), máx {max(moved):.2f} s")
+    # reacomodar palabras de cada beat entre sus pausas
+    for i, b in enumerate(beats):
+        a0 = anchors[i - 1][1] if i > 0 else b["t_speech"]
+        a1 = anchors[i][0] if i < n - 1 else b["t_end"]
+        o0, o1 = b["t_speech"], b["t_end"]
+        if a1 - a0 < 0.2 or o1 - o0 < 0.05:
+            continue
+        f = lambda t: a0 + (t - o0) * (a1 - a0) / (o1 - o0)
+        for w in b["words"]:
+            w["t0"], w["t1"] = max(a0, min(a1, f(w["t0"]))), max(a0, min(a1, f(w["t1"])))
+        b["t_speech"], b["t_end"] = a0, a1
+    # estirar cada pausa entre frases hasta `pausa_frases`
+    P = float(guion.get("pausa_frases", 0.42))
+    if any((b.get("escena") or {}).get("tipo") == "presentador" for b in beats):
+        P = 0  # con avatar no se estira: los labios van pegados al audio original
+    cuts, shift, out, prev = [], 0.0, [], 0
+    for i, (a, b) in enumerate(anchors):
+        add = max(0.0, P - (b - a))
+        if add <= 0.005:
+            continue
+        mid = int((a + b) / 2 * SR)
+        out += [ext[prev:mid], np.zeros(int(add * SR), dtype=np.float32)]
+        prev = mid
+        cuts.append(((a + b) / 2, add))
+    out.append(ext[prev:])
+    if not cuts:
+        return ext
+    def sh(t):
+        return t + sum(add for c, add in cuts if t > c)
+    for b in beats:
+        b["t_speech"], b["t_end"] = sh(b["t_speech"]), sh(b["t_end"])
+        for w in b["words"]:
+            w["t0"], w["t1"] = sh(w["t0"]), sh(w["t1"])
+    return np.concatenate(out)
 
 
 EL_API = "https://api.elevenlabs.io/v1/text-to-speech/"
@@ -355,6 +439,45 @@ def synth_elevenlabs(guion, beats):
     return track, total
 
 
+FISH_API = "https://api.fish.audio/v1/tts"
+
+
+def synth_fish(guion, beats):
+    """Voz de Fish Audio desde el guion. `s2.1-pro-free` es gratis bajo uso justo (anunciado hasta fines de
+    noviembre de 2026); `s2.1-pro` cuesta US$ 15 por millón de bytes. La clave sale de FISH_API_KEY.
+    Fish no devuelve tiempos por palabra: se alinea contra Kokoro como con voz_archivo. Cachea por texto+voz."""
+    import hashlib
+    cfg = guion["fish"]
+    model = cfg.get("modelo", "s2.1-pro-free")
+    body = {"text": el_text(beats)[0], "reference_id": cfg["voice_id"], "format": "mp3", "mp3_bitrate": 128,
+            "latency": "normal", "normalize": True}
+    if cfg.get("velocidad"):
+        body["prosody"] = {"speed": float(cfg["velocidad"]), "volume": 0}
+    if cfg.get("temperatura") is not None:
+        body["temperature"] = float(cfg["temperatura"])
+    h = hashlib.sha256(json.dumps([body, model], sort_keys=True).encode()).hexdigest()[:16]
+    os.makedirs(EL_CACHE, exist_ok=True)
+    mp3 = os.path.join(EL_CACHE, "fish-" + h + ".mp3")
+    if not os.path.exists(mp3):
+        key = os.environ.get("FISH_API_KEY", "")
+        if not key:
+            raise RuntimeError("falta FISH_API_KEY")
+        cmd = ["curl", "-sS", "--max-time", "240", "-o", mp3 + ".part", "-w", "%{http_code}", "-X", "POST", FISH_API,
+               "-H", "Content-Type: application/json", "-H", "model: " + model, "-H", "Authorization: Bearer " + key,
+               "--data-binary", "@-"]
+        r = subprocess.run(cmd, input=json.dumps(body).encode(), capture_output=True)
+        code = r.stdout.decode().strip()
+        if code != "200" or not os.path.exists(mp3 + ".part") or os.path.getsize(mp3 + ".part") < 2000:
+            detail = r.stderr.decode().strip()[-200:]
+            if os.path.exists(mp3 + ".part"):
+                detail = open(mp3 + ".part", errors="replace").read()[:300]
+                os.remove(mp3 + ".part")
+            raise RuntimeError(f"Fish Audio respondió {code or 'sin conexión'}: {detail}")
+        os.replace(mp3 + ".part", mp3)
+    print("VOZ fish archivo", mp3)
+    return synth_external(guion, beats, mp3)
+
+
 # ---------------------------------------------------------------- tiempos de escenas y subtítulos
 def layout_beats(guion):
     beats = []
@@ -367,8 +490,21 @@ def layout_beats(guion):
     return beats
 
 
-def caption_groups(beats):
-    """Agrupa palabras para los subtítulos: hasta 6 palabras / 34 caracteres, cortando en puntuación."""
+SUB_MODOS = {"clasico": (6, 34), "bloque": (3, 20), "karaoke": (5, 30)}  # palabras y caracteres por grupo
+
+
+def sub_modo(guion):
+    """Estilo de subtítulos del reel. El estilo marca tiene los suyos (se maneja como `clasico`)."""
+    if guion.get("estilo") == "marca":
+        return "clasico"
+    m = guion.get("subtitulos", "clasico")
+    return m if m in SUB_MODOS else "clasico"
+
+
+def caption_groups(beats, modo="clasico"):
+    """Agrupa palabras para los subtítulos cortando en puntuación. `clasico`: hasta 6 palabras / 34 caracteres;
+    `bloque`: 1 a 3 palabras grandes; `karaoke`: hasta 5 palabras con la que suena resaltada."""
+    max_w, max_c = SUB_MODOS.get(modo, SUB_MODOS["clasico"])
     groups = []
     for bi, b in enumerate(beats):
         if b["escena"]["tipo"] in NOCAPS:
@@ -378,11 +514,11 @@ def caption_groups(beats):
         cur = []
         for w in b["words"]:
             n = sum(len(x["cap"]) + 1 for x in cur) + len(w["cap"])
-            if cur and (len(cur) >= 6 or n > 34):
+            if cur and (len(cur) >= max_w or n > max_c):
                 groups.append(cur); cur = []
             cur.append(w)
             last = w["cap"][-1]
-            if last in ".?!:;…" or (last == "," and len(cur) >= 4):
+            if last in ".?!:;…" or (last == "," and (len(cur) >= 4 or modo == "bloque")):
                 groups.append(cur); cur = []
         if cur:
             groups.append(cur)
@@ -682,6 +818,11 @@ def fmt_py(v, dec=0, sep=True):
 
 def scene_html(sid, b, D):
     e = b["escena"]; t = e["tipo"]; p = sid
+    if t == "ilustracion":
+        # escena a medida (v3): SVG/HTML propio + animación GSAP propia; `{id}` se reemplaza por el id de la escena
+        css = (e.get("css") or "").replace("{id}", p)
+        return (f'<div class="il-wrap" id="{p}-il">{(e.get("html") or "").replace("{id}", p)}</div>'
+                + (f"<style>{css}</style>" if css else ""))
     if t in ("sitio", "carrusel", "muro", "notificaciones", "caos", "planilla", "logo", "cuenta"):
         return scene_html_marca(sid, b, D)
     if t == "boceto":
@@ -1370,6 +1511,9 @@ def scene_params(b, t0, t1):
         tags = e.get("etiquetas", [])[:4]
         p["cues"] = scene_cues(b, [x.get("en", "") for x in tags], t0, t1)
         p["n"] = len(tags); p["sello"] = bool(e.get("sello")); p["cue"] = scene_cues(b, [e.get("en", "")], t0, t1)[0]
+    elif t == "ilustracion":
+        p["cues"] = scene_cues(b, list(e.get("en") or []), t0, t1)
+        p["wt"] = [round(w["t0"], 3) for w in b["words"]]
     elif t == "impacto":
         p["cues"] = [round(w["t0"], 3) for w in b["words"]]
         p["kw"] = [w["kw"] is not None for w in b["words"]]
@@ -1559,7 +1703,7 @@ def build_html(guion, beats, groups, D):
         if b["escena"]["tipo"] == "cierre":
             b["escena"].setdefault("fuente_txt", f'Fuente: {guion.get("fuente", "")}' if guion.get("fuente") else "")
         _tp = b["escena"]["tipo"]
-        full = " full" if _tp in ("presentador", "logo", "muro") else (" libre" if _tp == "cuenta" else "")
+        full = " full" if _tp in ("presentador", "logo", "muro") or (_tp == "ilustracion" and b["escena"].get("pantalla", "completa") == "completa") else (" libre" if _tp == "cuenta" else "")
         sc_html.append(f'<div id="{sid}" class="clip scene t-{b["escena"]["tipo"]}" data-start="{t0}" data-duration="{round(t1 - t0, 3)}" data-track-index="{1 + i % 2}">'
                        f'<div class="stage{full}"><div class="safe"><div class="cam"><div class="drift">{scene_html(sid, b, D)}</div></div></div></div></div>')
         prm = scene_params(b, t0, t1)
@@ -1597,14 +1741,16 @@ def build_html(guion, beats, groups, D):
     marca = guion.get("estilo") == "marca"
     hdr = "" if marca else (f'<div id="hdr" class="clip hdr" data-start="0" data-duration="{round(end_t + 0.3, 3)}" data-track-index="4">'
            f'<img src="assets/mark-white.svg" alt=""/><span class="h">tobdev.ia</span><span class="d">{esc(guion.get("etiqueta", guion.get("fecha", "")))}</span></div>')
-    js = (JS.replace("__ACC__", acc).replace("__D__", str(round(D, 3)))
+    ilu = ",\n".join(f'"s{i}": function(c, p, id, cue){{\n{b["escena"].get("anim", "")}\n}}'
+                      for i, b in enumerate(beats) if b["escena"]["tipo"] == "ilustracion")
+    js = (JS.replace("__ILU__", "const ILU = {" + ilu + "};").replace("__ACC__", acc).replace("__D__", str(round(D, 3)))
           .replace("__CALLS__", json.dumps(calls)).replace("__CAPS__", json.dumps(cap_js))
           .replace("__ENDT__", str(round(end_t, 3))).replace("__SEED__", str(seed % 100000)).replace("__TEMA__", tema)
-          .replace("__MARCA__", "true" if marca else "false"))
+          .replace("__MARCA__", "true" if marca else "false").replace("__SUB__", json.dumps(sub_modo(guion))))
     return f"""<!doctype html>
 <html lang="es" data-tema="{tema}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
 <script src="assets/gsap.min.js"></script><style>{fonts}{css}</style></head>
-<body class="tema-{tema}{" estilo-marca" if marca else ""}{" fondo-liso" if guion.get("fondo") == "liso" else ""}">
+<body class="tema-{tema}{" estilo-marca" if marca else ""}{" fondo-liso" if guion.get("fondo") == "liso" else ""} sub-{sub_modo(guion)}">
 <div id="root" data-composition-id="main" data-start="0" data-duration="{round(D, 3)}" data-width="1080" data-height="1920">
 <div id="bg" class="clip" data-start="0" data-duration="{round(D, 3)}" data-track-index="0">
   {bg_html(tema)}
@@ -2031,6 +2177,18 @@ font-size:22px;letter-spacing:.16em;color:#fff;opacity:0}
 .estilo-marca .kb{border:none;background:var(--acc);border-radius:10px;left:-12px;right:-12px;top:6px;bottom:-2px}
 .estilo-marca .kb i{display:none}
 .estilo-marca .kw .w{position:relative}
+/* escena `ilustracion` (v3): dibujo propio a pantalla completa */
+.il-wrap{position:absolute;inset:0;overflow:hidden}
+.il-wrap>svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.sub-bloque .cap:not(.low),.sub-karaoke .cap:not(.low){text-shadow:0 6px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
+.tema-claro .cap,.tema-estudio .cap,.tema-poster .cap{text-shadow:none!important}
+/* subtítulos `bloque`: 1 a 3 palabras grandes en mayúsculas; la clave va en el color de acento */
+.sub-bloque .cap:not(.low){top:250px;font-size:88px;overflow-wrap:anywhere;line-height:1.02;letter-spacing:-.025em;text-transform:uppercase}
+.sub-bloque .cap .kb,.sub-karaoke .cap .kb{display:none}
+.sub-bloque .kw,.sub-karaoke .kw{padding:0;margin:0}
+/* subtítulos `karaoke`: frase apagada y una pastilla de color en la palabra que suena */
+.sub-karaoke .cap:not(.low){font-size:68px;line-height:1.32}
+.sub-karaoke .cap:not(.low) .w{padding:0 .14em;border-radius:14px;margin:0 -.03em}
 .lema{margin-top:22px;font-size:26px;letter-spacing:.42em;color:var(--text-muted);text-transform:uppercase}
 /* sitio: capturas reales en navegador y celular */
 .st-scene{position:absolute;inset:0;perspective:1800px;transform-style:preserve-3d}
@@ -3190,6 +3348,20 @@ cierre(c, p){
 }
 };
 
+const IL = {  // atajos para escenas `ilustracion`
+  pop: (s, t, d = .35, e = "back.out(1.8)") => F(s, {opacity: 0, scale: .4, transformOrigin: "50% 50%"}, {opacity: 1, scale: 1, duration: d, ease: e}, t),
+  in: (s, t, dx = 0, dy = 70, d = .42) => F(s, {opacity: 0, x: dx, y: dy}, {opacity: 1, x: 0, y: 0, duration: d, ease: "power3.out"}, t),
+  out: (s, t, d = .22) => F(s, {opacity: 1}, {opacity: 0, duration: d}, t),
+  fade: (s, t, d = .3, to = 1) => F(s, {opacity: 0}, {opacity: to, duration: d}, t),
+  draw: (s, t, len = 1000, d = .8) => F(s, {strokeDashoffset: len}, {strokeDashoffset: 0, duration: d, ease: "power2.out"}, t),
+  shake: (s, t, n = 5, a = 12) => F(s, {x: 0}, {x: a, duration: .05, yoyo: true, repeat: n}, t),
+  float: (s, t, dur, a = 12) => F(s, {y: 0}, {y: -a, duration: 1.1, yoyo: true, repeat: Math.max(1, Math.floor(dur / 1.1)), ease: "sine.inOut"}, t),
+  spin: (s, t, dur, deg = 360) => F(s, {rotation: 0, transformOrigin: "50% 50%"}, {rotation: deg, duration: dur, ease: "none"}, t),
+  zoom: (s, t, dur, k = 1.08) => F(s, {scale: 1, transformOrigin: "50% 50%"}, {scale: k, duration: dur, ease: "sine.inOut"}, t),
+  pulse: (s, t, n = 2, k = 1.12) => F(s, {scale: 1, transformOrigin: "50% 50%"}, {scale: k, duration: .16, yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut"}, t),
+};
+__ILU__
+SC.ilustracion = (c, p) => { const f = ILU[c.id]; if (f) f(c, p, "#"+c.id, i => (p.cues && p.cues[i] !== undefined ? p.cues[i] : c.t0 + .3)); };
 const CALLS = __CALLS__;
 const NOPUNCH = {presentador:1, impacto:1, cuenta:1, logo:1, muro:1, caos:1, glitch:1};
 CALLS.forEach(c => { CAM(c); (SC[c.p.tipo] || (()=>{}))(c, c.p); if (!NOPUNCH[c.p.tipo]) PUNCH(c, c.kw); });
@@ -3200,8 +3372,27 @@ const MARCA = __MARCA__;
 const TXT = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#FFFFFF";
 const DONE = MARCA ? TXT : (getComputedStyle(document.documentElement).getPropertyValue("--cap-done").trim() || "#C6CFE0");
 const ONACC = getComputedStyle(document.documentElement).getPropertyValue("--on-acc").trim() || "#FFFFFF";
+const SUB = __SUB__, ACCC = "__ACC__", CLEAR = "rgba(0,0,0,0)";
 CAPS.forEach(g => {
   const el = "#g"+g.g;
+  if (!g.low && SUB === "bloque") {
+    // 1 a 3 palabras grandes que entran juntas con un golpe; la clave va en el color de acento
+    F(el, {opacity:0, scale:.8, y:20}, {opacity:1, scale:1, y:0, duration:.13, ease:"back.out(2.2)"}, g.t0);
+    F(el, {opacity:1}, {opacity:0, duration:.05}, g.t1-.1);  // termina antes de que entre el grupo siguiente
+    g.w.forEach(([w, t0, t1, kw]) => F("#"+w, {opacity:0, color:kw ? ACCC : TXT}, {opacity:1, color:kw ? ACCC : TXT, duration:.01}, g.t0));
+    return;
+  }
+  if (!g.low && SUB === "karaoke") {
+    // la frase entera aparece apagada y una pastilla del color de acento va saltando a la palabra que suena
+    F(el, {opacity:0, y:14}, {opacity:1, y:0, duration:.14, ease:"power2.out"}, g.t0);
+    F(el, {opacity:1}, {opacity:0, duration:.06}, g.t1-.1);
+    g.w.forEach(([w, t0, t1, kw]) => {
+      F("#"+w, {opacity:0}, {opacity:.4, color:TXT, backgroundColor:CLEAR, duration:.01}, g.t0);
+      F("#"+w, {opacity:.4, color:TXT, backgroundColor:CLEAR, scale:1}, {opacity:1, color:ONACC, backgroundColor:ACCC, scale:1.07, duration:.07, ease:"power2.out"}, t0);
+      F("#"+w, {opacity:1, color:ONACC, backgroundColor:ACCC, scale:1.07}, {opacity:1, color:kw ? ACCC : TXT, backgroundColor:CLEAR, scale:1, duration:.1}, Math.max(t0+.09, t1-.03));
+    });
+    return;
+  }
   F(el, {opacity:0}, {opacity:1, duration:.01}, g.t0);
   F(el, {opacity:1}, {opacity:0, duration:.1}, g.t1-.1);
   const on = g.low ? "#FFFFFF" : TXT, done = g.low ? "rgba(255,255,255,.78)" : DONE;
@@ -3281,7 +3472,7 @@ def find_browser():
     return None
 
 
-REQUIRED = {"terminal": "lineas", "linea_tiempo": "hitos", "chips": "items", "lista": "items", "flujo": "entradas",
+REQUIRED = {"ilustracion": "html", "terminal": "lineas", "linea_tiempo": "hitos", "chips": "items", "lista": "items", "flujo": "entradas",
             "numero": "valor", "particulas": "valor", "comparacion": "despues", "grafico": "barras", "celular": "mensajes",
             "alerta": "filas", "reloj": "despues", "prompt": "texto", "cursores": "despues", "capas": "items",
             "codigo": "lineas", "pasos": "pasos", "anillo": "valor", "titular": "titulo", "cita": "autor", "tabla": "filas",
@@ -3304,6 +3495,10 @@ def validar(guion, historial=None):
     if not beats:
         return ["el guion no tiene beats"], []
     tipos = []
+    if guion.get("subtitulos") and guion["subtitulos"] not in SUB_MODOS:
+        err.append(f"subtitulos '{guion['subtitulos']}' no existe ({', '.join(SUB_MODOS)})")
+    if guion.get("fish") and not (guion["fish"] or {}).get("voice_id"):
+        err.append("'fish' necesita 'voice_id' (el id de la voz en fish.audio)")
     for i, b in enumerate(beats, 1):
         e = b.get("escena") or {}
         t = e.get("tipo")
@@ -3360,9 +3555,9 @@ def validar(guion, historial=None):
     if tipos and tipos[-1] != "cierre":
         err.append("el último beat tiene que ser 'cierre'")
     for i in range(1, len(tipos)):
-        if tipos[i] == tipos[i - 1]:
+        if tipos[i] == tipos[i - 1] and tipos[i] != "ilustracion":  # cada `ilustracion` es un dibujo distinto
             warn.append(f"beats {i} y {i + 1}: misma escena '{tipos[i]}' seguida")
-    if len(set(t for t in tipos if t != "cierre")) < 5:
+    if len(set(t for t in tipos if t != "cierre")) < 5 and tipos.count("ilustracion") < 4:
         warn.append("menos de 5 tipos de escena distintos")
     if not 8 <= len(beats) <= 12:
         warn.append(f"{len(beats)} beats (lo recomendado es 8 a 12)")
@@ -3588,7 +3783,7 @@ def main():
         print("TEXTO_VOZ_FIN")
         return
     # Kokoro audible solo si el guion lo pide con "kokoro": true (Tob no lo quiere; en el reel diario nunca)
-    if not (guion.get("voz_archivo") or guion.get("elevenlabs") or guion.get("kokoro")):
+    if not (guion.get("voz_archivo") or guion.get("elevenlabs") or guion.get("fish") or guion.get("kokoro")):
         print("ERROR sin voz: falta voz_archivo (Fish o ElevenLabs). Kokoro no se usa salvo \"kokoro\": true en el guion; en el reel diario nunca: no se publica.")
         sys.exit(2)
     voz_path = None
@@ -3626,6 +3821,18 @@ def main():
         if voz_path:
             voice, D = synth_external(guion, beats, voz_path)
             print("VOZ archivo", os.path.basename(voz_path))
+        elif guion.get("fish"):
+            try:
+                voice, D = synth_fish(guion, beats)
+                print("VOZ fish", guion["fish"].get("voice_id"), guion["fish"].get("modelo", "s2.1-pro-free"))
+            except Exception as e:  # sin Kokoro de respaldo, salvo "kokoro": true en el guion
+                if not guion.get("kokoro"):
+                    print("ERROR voz Fish falló y no hay respaldo (Kokoro desactivado):", str(e)[:300])
+                    sys.exit(2)
+                print("AVISO voz Fish falló, uso Kokoro:", str(e)[:300])
+                beats = layout_beats(guion)
+                voice, D = synth(guion, beats)
+                print("VOZ kokoro (respaldo)")
         elif guion.get("elevenlabs"):
             try:
                 voice, D = synth_elevenlabs(guion, beats)
@@ -3644,7 +3851,7 @@ def main():
         if beats[-1]["escena"]["tipo"] == "cierre":
             D = max(D, beats[-1]["t_speech"] + 3.4)
         D = round(D + 0.5, 3)
-        groups = caption_groups(beats)
+        groups = caption_groups(beats, sub_modo(guion))
         os.makedirs(os.path.join(work, "assets"), exist_ok=True)
         shutil.copytree(os.path.join(HERE, "fonts"), os.path.join(work, "assets", "fonts"), dirs_exist_ok=True)
         for f in ("mark-white.svg", "grain.png"):

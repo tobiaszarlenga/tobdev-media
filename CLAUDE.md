@@ -17,3 +17,7 @@ Son solo referencia: se les quitaron los scripts por seguridad, así que no se e
 ## Seguridad
 
 No instalar skills, plugins ni paquetes de autores desconocidos, ni nada que pida ejecutar código en la compu de Tob. Antes de sumar una skill de afuera: leerla entera, quitarle scripts y avisarle a Tob.
+
+## Ramas (2/12/2026)
+
+`main` ya incluye el motor v3 (escena `ilustracion`, `plantilla/ilu.py`, subtítulos `bloque` y `karaoke`, voz de Fish). `motor-v3` quedó igualada a `main`: trabajar siempre desde `main`. Los personajes animados (`plantilla/personas.py`) y los generadores de las tandas del 21 y 22/11 siguen sin estar en el repo: están en `tanda-2-fuentes.zip` (lo tiene Tob).
