@@ -971,6 +971,31 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-03",
+   "pilar": "noticia",
+   "serie": "3 DIC",
+   "titulo": "Salesforce y OpenAI lanzan ChatGPTforce (2 dic): Salesforce dentro de ChatGPT por MCP, voz manos libres, cotizaciones y agentes dots; voz en Slack a principios de 2027",
+   "url_fuente": "https://www.salesforce.com/news/press-releases/2026/12/02/chatgptforce-announcement/",
+   "video": "videos/2026-12-03.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-8546974598793050568",
+   "acento": "#00A1E0",
+   "tema": "noche",
+   "musica": "tech",
+   "escenas": [
+    "impacto",
+    "marcas",
+    "flujo",
+    "onda",
+    "notificaciones",
+    "numero",
+    "particulas",
+    "chips",
+    "celular",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }
