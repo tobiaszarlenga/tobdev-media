@@ -119,15 +119,6 @@
   "multi": false,
   "viewBox": "0 0 24 24"
  },
- "_alias": {
-  "chatgpt": "openai",
-  "googlegemini": "gemini",
-  "modelcontextprotocol": "mcp",
-  "twitter": "x",
-  "nextjs": "nextdotjs",
-  "node": "nodedotjs",
-  "facebook": "meta"
- },
  "mcp": {
   "nombre": "MCP",
   "color": "#000000",
@@ -488,5 +479,26 @@
   "color": "#F7DF1E",
   "multi": false,
   "viewBox": "0 0 24 24"
+ },
+ "salesforce": {
+  "nombre": "Salesforce",
+  "color": "#00A1E0",
+  "multi": false,
+  "viewBox": "0 0 24 24"
+ },
+ "slack": {
+  "nombre": "Slack",
+  "color": "#4A154B",
+  "multi": false,
+  "viewBox": "0 0 24 24"
+ },
+ "_alias": {
+  "chatgpt": "openai",
+  "googlegemini": "gemini",
+  "modelcontextprotocol": "mcp",
+  "twitter": "x",
+  "nextjs": "nextdotjs",
+  "node": "nodedotjs",
+  "facebook": "meta"
  }
 }

@@ -1,0 +1,115 @@
+{
+ "etiqueta": "3 DIC",
+ "fuente": "Salesforce · comunicado oficial (2 DIC 2026)",
+ "acento": "#00A1E0",
+ "tema": "noche",
+ "musica": "tech",
+ "subtitulos": "karaoke",
+ "voz_archivo": "/tmp/voz-2026-12-03.mp3",
+ "transiciones": ["flash", "whip", "rise", "zoom", "wipe", "flash", "iris", "whip", "rise", "zoom"],
+ "beats": [
+  {
+   "texto": "Le hablás a {ChatGPT|chat yi pi ti}, y te *actualiza el {CRM|ce erre eme}*.",
+   "escena": {"tipo": "impacto", "logo": "salesforce", "por_linea": 2}
+  },
+  {
+   "texto": "{Salesforce|seils fors} y {OpenAI|open ei ai} anunciaron *{ChatGPTforce|chat yi pi ti fors}*, el dos de diciembre.",
+   "escena": {
+    "tipo": "marcas",
+    "union": "y",
+    "titulo": "ChatGPTforce · 2 DIC 2026",
+    "logos": [
+     {"marca": "salesforce", "texto": "Salesforce", "estado": "Tu CRM", "ok": true, "en": "Salesforce"},
+     {"marca": "openai", "texto": "OpenAI", "estado": "ChatGPT", "ok": true, "en": "OpenAI"}
+    ]
+   }
+  },
+  {
+   "texto": "Es un {plugin|plaguin} que lleva tus datos de {Salesforce|seils fors} *adentro de {ChatGPT|chat yi pi ti}*, conectado por {MCP|eme ce pe}.",
+   "escena": {
+    "tipo": "flujo",
+    "entradas": [
+     {"texto": "Datos de Salesforce", "icono": "archivo", "en": "plugin"},
+     {"texto": "Servidor MCP", "icono": "chip", "en": "datos"}
+    ],
+    "salida": "Salesforce en ChatGPT",
+    "en": "adentro"
+   }
+  },
+  {
+   "texto": "Le hablás *manos libres*: preparás una reunión, ves qué venta está en riesgo, o actualizás una oportunidad.",
+   "escena": {
+    "tipo": "onda",
+    "titulo": "Le hablás a ChatGPT",
+    "duracion": "0:09",
+    "marcar": [0.2, 0.75],
+    "etiquetas": [
+     {"texto": "Preparar la reunión", "en": "reunión", "ok": true},
+     {"texto": "Venta en riesgo", "en": "riesgo", "ok": true},
+     {"texto": "Oportunidad actualizada", "en": "actualizás", "ok": true}
+    ]
+   }
+  },
+  {
+   "texto": "También arma *cotizaciones* con tus precios, y las manda a aprobación.",
+   "escena": {
+    "tipo": "notificaciones",
+    "items": [
+     {"icono": "archivo", "app": "ChatGPT", "titulo": "Cotización lista", "texto": "Constructora Demo · 3 productos", "en": "cotizaciones"},
+     {"icono": "enviar", "app": "Salesforce", "titulo": "Enviada a aprobación", "texto": "Esperando a Ventas", "en": "manda"},
+     {"icono": "check", "app": "Salesforce", "titulo": "Aprobada", "texto": "Lista para pasar a orden", "en": "aprobación"}
+    ]
+   }
+  },
+  {
+   "texto": "Y suma los *{dots|dots}*: agentes de {OpenAI|open ei ai} que siguen trabajando cuando cerrás el chat, y vigilan tus cuentas clave.",
+   "escena": {
+    "tipo": "numero",
+    "valor": 24,
+    "sufijo": " h",
+    "separador": false,
+    "etiqueta": "los *dots* vigilan tus cuentas clave",
+    "en": "vigilan"
+   }
+  },
+  {
+   "texto": "Y el alcance: según {Salesforce|seils fors}, {ChatGPT|chat yi pi ti} lo usan *más de mil doscientos millones* de personas por semana.",
+   "escena": {
+    "tipo": "particulas",
+    "valor": 1200,
+    "sufijo": " M",
+    "etiqueta": "personas usan ChatGPT cada semana",
+    "en": "doscientos"
+   }
+  },
+  {
+   "texto": "Ojo: el acceso *depende de tu plan*, y la voz en {Slack|slak} recién llega a principios de dos mil veintisiete.",
+   "escena": {
+    "tipo": "chips",
+    "estilo": "etiqueta",
+    "items": [
+     {"texto": "Plugin: disponible ya", "icono": "check", "en": "acceso"},
+     {"texto": "Según tu plan", "icono": "candado", "en": "plan"},
+     {"texto": "Voz en Slack: 2027", "logo": "slack", "en": "Slack"}
+    ]
+   }
+  },
+  {
+   "texto": "Para un equipo de ventas, el {CRM|ce erre eme} se carga *hablando*, y no a fin de mes.",
+   "escena": {
+    "tipo": "celular",
+    "app": "ChatGPT",
+    "icono": "chat",
+    "estado": "Salesforce conectado",
+    "mensajes": [
+     {"de": "yo", "audio": "0:12", "hora": "18:40", "en": "carga"},
+     {"de": "ia", "texto": "Listo: pasé *Constructora Demo* a Negociación y agendé el seguimiento para el jueves.", "hora": "18:40", "en": "hablando"}
+    ]
+   }
+  },
+  {
+   "texto": "¿Lo usarías en tu empresa? Contámelo en los comentarios, y seguí a {@tobdev.ia|tob dev}.",
+   "escena": {"tipo": "cierre", "sub": "Noticias de IA para tu negocio", "lema": "PÁGINAS · SISTEMAS · IA"}
+  }
+ ]
+}
