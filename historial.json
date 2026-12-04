@@ -996,6 +996,30 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-04",
+   "pilar": "negocio",
+   "serie": "IA Y PLATA #5",
+   "titulo": "Estudio Harvard/BCG con 758 consultores: con IA, 25% más rápido y +40% de calidad, pero 19 puntos menos de aciertos fuera de su alcance: usala para ganar tiempo y revisá",
+   "url_fuente": "https://www.library.hbs.edu/working-knowledge/humans-vs-machines-untangling-the-tasks-ai-can-and-cant-handle",
+   "video": "videos/2026-12-04.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-8799906107293219096",
+   "acento": "#F59E0B",
+   "tema": "claro",
+   "musica": "suave",
+   "escenas": [
+    "glitch",
+    "titular",
+    "ranking",
+    "comparacion",
+    "numero",
+    "diff",
+    "cerebro",
+    "pasos",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }

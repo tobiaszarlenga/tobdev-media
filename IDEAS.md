@@ -40,7 +40,7 @@ Ideas para los días sin noticia y para cada pilar. **Antes de usar cualquiera, 
 - [ ] Cobrar por mes en vez de una sola vez: por qué conviene cobrar una cuota por un servicio con IA
 - [x] El error de prometer de más: qué no hace la IA y conviene aclararlo antes de venderla (2026-10-30, caso Air Canada)
 - [x] Cómo conseguir el primer cliente: mostrarle una demo hecha con sus datos públicos (sin usar datos privados) (2026-11-13)
-- [ ] Freelance con IA: hacer en una tarde lo que antes llevaba una semana, y qué hacer con ese tiempo
+- [x] Freelance con IA: hacer en una tarde lo que antes llevaba una semana, y qué hacer con ese tiempo (2026-12-04, con el estudio Harvard/BCG de 758 consultores: más rápido, pero hay que revisar)
 
 ## marca (viernes, una semana sí y una no) — trabajos reales de TobDev
 
