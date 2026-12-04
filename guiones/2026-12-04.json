@@ -1,0 +1,176 @@
+{
+ "etiqueta": "IA Y PLATA #5",
+ "fuente": "Harvard Business School · BCG (2023)",
+ "acento": "#F59E0B",
+ "tema": "claro",
+ "musica": "suave",
+ "subtitulos": "bloque",
+ "transiciones": [
+  "flash",
+  "rise",
+  "whip",
+  "wipe",
+  "flash",
+  "iris",
+  "zoom",
+  "swing",
+  "rise"
+ ],
+ "beats": [
+  {
+   "texto": "La {IA|inteligencia artificial} los hizo más *rápidos*. Y en una tarea, los hizo *equivocarse* más.",
+   "escena": {
+    "tipo": "glitch",
+    "por_linea": 2,
+    "etiqueta": "EXPERIMENTO · 758 CONSULTORES"
+   }
+  },
+  {
+   "texto": "Lo midieron Harvard y {BCG|be ce ye}, con *{758|setecientos cincuenta y ocho} consultores*. Una parte trabajó con {GPT-4|ye pe te cuatro}.",
+   "escena": {
+    "tipo": "titular",
+    "titulo": "758 consultores, *con y sin IA*",
+    "bajada": "Un experimento con tareas reales de consultoría",
+    "medio": "Harvard Business School · BCG",
+    "fecha": "2023",
+    "etiqueta": "ESTUDIO",
+    "en": "consultores"
+   }
+  },
+  {
+   "texto": "En las tareas que la {IA|inteligencia artificial} hace bien, terminaron un *25% más rápido*, y con más de un *40% más de calidad*.",
+   "escena": {
+    "tipo": "ranking",
+    "titulo": "Con IA vs. sin IA",
+    "filas": [
+     {
+      "texto": "Más rápido",
+      "valor": 25.1,
+      "en": "rápido"
+     },
+     {
+      "texto": "Más tareas",
+      "valor": 12.2,
+      "en": "terminaron"
+     },
+     {
+      "texto": "Más calidad",
+      "valor": 40,
+      "en": "calidad"
+     }
+    ],
+    "marcar": 0,
+    "sufijo": "%",
+    "decimales": 1,
+    "escala": "100",
+    "nota": "Calidad: más de 40% · Fuente: HBS · BCG"
+   }
+  },
+  {
+   "texto": "Pero les dieron una tarea fuera de su alcance. Y ahí, la cosa se dio vuelta.",
+   "escena": {
+    "tipo": "comparacion",
+    "antes": {
+     "titulo": "Dentro de lo que la IA hace bien",
+     "items": [
+      "Más rápido",
+      "Mejor calidad"
+     ],
+     "en": "alcance",
+     "icono": "check"
+    },
+    "despues": {
+     "titulo": "Fuera de su alcance",
+     "items": [
+      "Respuestas equivocadas",
+      "Más errores que sin IA"
+     ],
+     "en": "vuelta",
+     "icono": "alerta"
+    }
+   }
+  },
+  {
+   "texto": "Los que usaron {IA|inteligencia artificial} tuvieron *19 puntos* menos de respuestas correctas que los que trabajaron sin ella.",
+   "escena": {
+    "tipo": "numero",
+    "valor": 19,
+    "prefijo": "−",
+    "sufijo": " pts",
+    "separador": false,
+    "etiqueta": "respuestas correctas *con IA*",
+    "en": "puntos"
+   }
+  },
+  {
+   "texto": "Y el límite no se ve: la respuesta mala sale igual de *prolija* que la buena.",
+   "escena": {
+    "tipo": "diff",
+    "titulo_a": "Respuesta correcta",
+    "titulo_b": "Respuesta equivocada",
+    "lineas": [
+     {
+      "a": "El margen del producto es del 18%.",
+      "b": "El margen del producto es del 31%.",
+      "en": "límite"
+     },
+     {
+      "a": "Conviene subir el precio.",
+      "b": "Conviene bajar el precio.",
+      "en": "prolija"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Para tu negocio, la cuenta es simple: usala para *ganar tiempo*, no para dejar de pensar.",
+   "escena": {
+    "tipo": "cerebro",
+    "a": {
+     "titulo": "Pensás vos"
+    },
+    "b": {
+     "titulo": "Delegás todo"
+    },
+    "densidad": [
+     0.9,
+     0.3
+    ],
+    "en": "pensar",
+    "etiqueta": "Usala para *ganar tiempo*"
+   }
+  },
+  {
+   "texto": "Parte del tiempo que ahorrás, usalo para *revisar*: números, nombres y fechas, antes de mandar nada.",
+   "escena": {
+    "tipo": "pasos",
+    "pasos": [
+     {
+      "titulo": "Revisá los *números*",
+      "sub": "montos, porcentajes, cuentas",
+      "en": "números"
+     },
+     {
+      "titulo": "Revisá los *nombres*",
+      "sub": "clientes, productos, empresas",
+      "en": "nombres"
+     },
+     {
+      "titulo": "Revisá las *fechas*",
+      "sub": "plazos, vencimientos",
+      "en": "fechas"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Mandáselo a quien le pide todo a la {IA|inteligencia artificial} y no revisa nada. Seguí a {@tobdev.ia|tob dev}.",
+   "escena": {
+    "tipo": "cierre",
+    "sub": "Plata y negocios con IA, cada viernes",
+    "lema": "PÁGINAS · SISTEMAS · IA"
+   }
+  }
+ ],
+ "voz_archivo": "/tmp/voz-2026-12-04.mp3"
+}
