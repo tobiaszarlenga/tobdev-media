@@ -81,7 +81,7 @@ THEMES = {
                     soft="#3F3A34", muted="#867E73", border="rgba(22,20,18,.14)", line="rgba(22,20,18,.16)", capdone="#5C5650",
                     display='"Lora","Georgia",serif', radius="6px", mark="brightness(0)", glow=".12"),
 }
-TRANSITIONS = ["zoom", "rise", "wipe", "slide", "iris", "flip", "push", "swing", "flash", "whip", "corte", "continuo"]
+TRANSITIONS = ["zoom", "rise", "wipe", "slide", "iris", "flip", "push", "swing", "flash", "whip", "corte", "continuo", "scroll"]
 MUSIC_STYLES = ["tech", "suave", "urgente", "retro", "suspenso"]
 IMG_MAGIC = {b"\xff\xd8\xff": "jpg", b"\x89PNG": "png", b"RIFF": "webp", b"GIF8": "gif"}
 
@@ -1514,6 +1514,7 @@ def scene_params(b, t0, t1):
     elif t == "ilustracion":
         p["cues"] = scene_cues(b, list(e.get("en") or []), t0, t1)
         p["wt"] = [round(w["t0"], 3) for w in b["words"]]
+        p["nodrift"] = e.get("deriva") is False; p["nopunch"] = e.get("golpes") is False
     elif t == "impacto":
         p["cues"] = [round(w["t0"], 3) for w in b["words"]]
         p["kw"] = [w["kw"] is not None for w in b["words"]]
@@ -2637,6 +2638,7 @@ const TR = {
   whip:  {in:[{x:420, opacity:0, filter:"blur(22px)"}, {x:0, opacity:1, filter:"blur(0px)"}],
           out:[{x:0, opacity:1, filter:"blur(0px)"}, {x:-420, opacity:0, filter:"blur(22px)"}]},
   corte: {in:[{opacity:0}, {opacity:1}], out:[{opacity:1}, {opacity:0}]},
+  scroll: {in:[{y:1920, opacity:1}, {y:0, opacity:1}], out:[{y:0, opacity:1}, {y:-1920, opacity:1}]},
   continuo: {in:[{opacity:1}, {opacity:1}], out:[{opacity:1}, {opacity:1}]},
 };
 const DRIFTS = [
@@ -2650,16 +2652,16 @@ const SEED = __SEED__;
 function CAM(c){
   const cam = "#"+c.id+" .cam", dr = "#"+c.id+" .drift", Dd = c.t1 - c.t0;
   const tin = TR[c.tin] || TR.zoom, tout = TR[c.tout] || TR.zoom;
-  const din = c.tin === "corte" ? .08 : (c.tin === "flash" || c.tin === "whip" ? .32 : (c.tin === "wipe" || c.tin === "slide" || c.tin === "push" ? .45 : .5));
+  const din = c.tin === "corte" ? .08 : c.tin === "scroll" ? .36 : (c.tin === "flash" || c.tin === "whip" ? .32 : (c.tin === "wipe" || c.tin === "slide" || c.tin === "push" ? .45 : .5));
   if (!c.first && tin.fx === "flash"){ F("#flash", {opacity:0}, {opacity:.85, duration:.05, ease:"none"}, c.t0-.02); F("#flash", {opacity:.85}, {opacity:0, duration:.28, ease:"power2.out"}, c.t0+.03); }
   const cin = c.tin === "continuo" && !c.first, cout = c.tout === "continuo" && !c.last;
-  if (!c.first && !cin){ F(cam, tin.in[0], Object.assign({duration:din, ease:(c.tin === "slide" || c.tin === "push") ? "power3.out" : E}, tin.in[1]), c.t0); tl.set(cam, {filter:"none", clipPath:"none"}, c.t0+din+.02); }
-  else if (c.first && !cout) F(cam, {scale:1.06}, {scale:1, duration:.8, ease:E}, 0);
+  if (!c.first && !cin){ F(cam, tin.in[0], Object.assign({duration:din, ease:(c.tin === "slide" || c.tin === "push" || c.tin === "scroll") ? "power3.out" : E}, tin.in[1]), c.t0); tl.set(cam, {filter:"none", clipPath:"none"}, c.t0+din+.02); }
+  else if (c.first && !cout && !c.p.nodrift) F(cam, {scale:1.06}, {scale:1, duration:.8, ease:E}, 0);
   const d = DRIFTS[(c.k + SEED) % DRIFTS.length];
-  if (!cin && !cout) F(dr, d[0], Object.assign({duration:Dd, ease:"none"}, d[1]), c.t0);
+  if (!cin && !cout && !c.p.nodrift) F(dr, d[0], Object.assign({duration:Dd, ease:"none"}, d[1]), c.t0);
   if (!c.last && !cout){
-    const dout = c.tout === "corte" ? .06 : (c.tout === "flash" || c.tout === "whip" ? .22 : .34);
-    F(cam, tout.out[0], Object.assign({duration:dout, ease:(c.tout === "slide" || c.tout === "push") ? "power3.in" : "power2.in"}, tout.out[1]), c.t1-dout);
+    const dout = c.tout === "corte" ? .06 : c.tout === "scroll" ? .2 : (c.tout === "flash" || c.tout === "whip" ? .22 : .34);
+    F(cam, tout.out[0], Object.assign({duration:dout, ease:(c.tout === "slide" || c.tout === "push" || c.tout === "scroll") ? "power3.in" : "power2.in"}, tout.out[1]), c.t1-dout);
   }
 }
 // golpe de cámara cuando la voz dice una palabra clave (le da ritmo a la edición)
@@ -3364,7 +3366,7 @@ __ILU__
 SC.ilustracion = (c, p) => { const f = ILU[c.id]; if (f) f(c, p, "#"+c.id, i => (p.cues && p.cues[i] !== undefined ? p.cues[i] : c.t0 + .3)); };
 const CALLS = __CALLS__;
 const NOPUNCH = {presentador:1, impacto:1, cuenta:1, logo:1, muro:1, caos:1, glitch:1};
-CALLS.forEach(c => { CAM(c); (SC[c.p.tipo] || (()=>{}))(c, c.p); if (!NOPUNCH[c.p.tipo]) PUNCH(c, c.kw); });
+CALLS.forEach(c => { CAM(c); (SC[c.p.tipo] || (()=>{}))(c, c.p); if (!NOPUNCH[c.p.tipo] && !c.p.nopunch) PUNCH(c, c.kw); });
 
 // subtítulos palabra por palabra: la palabra que suena entra con un pop; las ya dichas quedan en el tono suave del tema
 const CAPS = __CAPS__;
@@ -3446,6 +3448,20 @@ def mix_audio(work, voice, D, beats, groups, guion=None):
         if e["tipo"] in ("chips", "lista", "flujo", "pasos", "planes", "calendario"):
             items = e.get("items") or e.get("entradas") or e.get("pasos") or e.get("planes") or e.get("marcas") or []
             cards += scene_cues(b, [x.get("en", x.get("texto", x.get("titulo", x.get("nombre", "")))) for x in items][:4], b["t0"], b["t1"])
+    fx = []  # v3.1: efectos de sonido propios de las escenas `ilustracion` ([tipo, ref, desfase, volumen, arg]) y del guion ({"t": s, "tipo": ...})
+    for b in beats:
+        e = b["escena"]
+        if e.get("sfx"):
+            cs = scene_cues(b, list(e.get("en") or []), b["t0"], b["t1"]) if e.get("en") else []
+            for it in e["sfx"]:
+                tipo, ref = it[0], it[1] if len(it) > 1 else "t0"
+                off = float(it[2]) if len(it) > 2 else 0.0
+                base = b["t0"] if ref == "t0" else b["t1"] if ref == "t1" else (cs[int(ref)] if isinstance(ref, int) and int(ref) < len(cs) else b["t0"])
+                ev = {"t": round(base + off, 3), "tipo": tipo, "vol": float(it[3]) if len(it) > 3 else 1.0}
+                if len(it) > 4 and it[4] is not None:
+                    ev["arg"] = it[4]
+                fx.append(ev)
+    fx += [dict(x) for x in (guion.get("sfx") or []) if isinstance(x, dict) and "t" in x]
     mus = guion.get("musica")
     estilo = (mus.get("estilo") if isinstance(mus, dict) else mus) or "tech"
     mw = os.path.join(work, "music.wav")
@@ -3453,11 +3469,21 @@ def mix_audio(work, voice, D, beats, groups, guion=None):
                     json.dumps({"scenes": scenes, "cards": cards, "hits": hits, "ticks": ticks, "estilo": estilo, "semilla": seed_of(guion) if guion.get("beats") else 7})],
                    check=True, stdout=subprocess.DEVNULL)
     out = os.path.join(work, "assets", "audio.mp3")
+    mvol = float(guion.get("musica_vol", 0.20))
+    ins = ["-i", vw, "-i", mw]
+    fxmix, nin = "", 2
+    if fx:
+        sys.path.insert(0, HERE)
+        import sfx as _sfx
+        fw = os.path.join(work, "sfx.wav")
+        _sfx.write_wav(fw, _sfx.render(fx, D))
+        ins += ["-i", fw]
+        fxmix, nin = f"[2:a]volume={float(guion.get('sfx_vol', 0.55))}[fx];", 3
     fc = ("[0:a]aresample=44100,highpass=f=70,equalizer=f=3200:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=5:release=90,volume=2.0,"
           "aformat=channel_layouts=stereo,asplit=2[v][sc];"
-          "[1:a]volume=0.20[m];[m][sc]sidechaincompress=threshold=0.025:ratio=7:attack=12:release=380[md];"
-          "[v][md]amix=inputs=2:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11[o]")
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", vw, "-i", mw, "-filter_complex", fc, "-map", "[o]",
+          f"[1:a]volume={mvol}[m];[m][sc]sidechaincompress=threshold=0.025:ratio=7:attack=12:release=380[md];" + fxmix +
+          f"[v][md]{'[fx]' if fx else ''}amix=inputs={nin}:normalize=0:duration=longest,loudnorm=I=-14:TP=-1.5:LRA=11[o]")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y"] + ins + ["-filter_complex", fc, "-map", "[o]",
                     "-t", str(round(D, 3)), "-c:a", "libmp3lame", "-b:a", "192k", out], check=True)
 
 
@@ -3552,7 +3578,7 @@ def validar(guion, historial=None):
             warn.append(f"beat {i}: la cita es larga ({len(e['texto'])} caracteres); hasta 160 se lee bien")
         if t == "titular" and len(re.sub(r"[*]", "", e.get("titulo", ""))) > 70:
             warn.append(f"beat {i}: el titular es largo (más de 70 caracteres)")
-    if tipos and tipos[-1] != "cierre":
+    if tipos and tipos[-1] != "cierre" and not guion.get("sin_cierre"):  # v3.1: "sin_cierre": true permite terminar en una escena propia (loop)
         err.append("el último beat tiene que ser 'cierre'")
     for i in range(1, len(tipos)):
         if tipos[i] == tipos[i - 1] and tipos[i] != "ilustracion":  # cada `ilustracion` es un dibujo distinto
