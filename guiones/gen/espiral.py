@@ -7,7 +7,8 @@ from libre import build, snapshot, render
 NAVY, CREAM, RED = "#0A0F1E", "#F4F0E6", "#FF3B30"
 TH, TI, AD = 3.0, 5.2, 16.0        # fin del gancho, fin de la instrucción, segundos de adaptación
 TR = TI + AD                        # momento del remate
-D = TR + 7.2
+TF = TR + 7.0                       # giro final (remate infiel)
+D = TF + 3.6
 CX, CY = 540, 960
 
 
@@ -62,6 +63,8 @@ body = f"""
   <div id="q"><b>¿LA VES</b><b>MOVERSE?</b></div>
   <div id="exp"><b>TUS NEURONAS QUE</b><b>DETECTAN MOVIMIENTO</b><b><i>SE CANSARON</i></b><span>EFECTO POSTERIOR DE MOVIMIENTO</span></div>
   <div id="cta"><b>MANDÁSELO A ALGUIEN</b><span>sin decirle qué va a pasar</span></div>
+  <div id="inf"><b class="a">SI NO SE MUEVE</b><b class="b">ES PORQUE</b><b class="c">SOS INFIEL</b></div>
+  <div id="inf2">mandáselo a tu pareja</div>
 </div>
 <div id="hdr" class="clip" data-start="0" data-duration="{D}" data-track-index="3"><img src="assets/mark-white.svg" alt=""/><span class="h">tobdev.ia</span><span class="d">BUG DEL CEREBRO · 01</span></div>
 <div id="prog"></div>
@@ -92,6 +95,11 @@ css = f"""
 #cta{{position:absolute;left:100px;right:100px;top:1232px;text-align:center;background:{RED};border-radius:36px;padding:38px 20px 34px;opacity:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}}
 #cta b{{display:block;font-family:"Archivo Black";font-weight:400;font-size:62px;line-height:1.1;color:#fff}}
 #cta span{{display:block;margin-top:10px;font-family:"Space Grotesk";font-weight:700;font-size:44px;color:#fff}}
+#inf{{position:absolute;left:0;right:0;top:250px;text-align:center;opacity:0}}
+#inf b{{display:table;margin:0 auto 14px;font-family:"Archivo Black";font-weight:400;line-height:1.04;letter-spacing:-.02em}}
+#inf .a,#inf .b{{font-size:92px;color:{CREAM};background:{NAVY};padding:8px 30px 0;border-radius:20px}}
+#inf .c{{font-size:136px;color:#fff;background:{RED};padding:12px 42px 2px;border-radius:26px;transform:rotate(-3deg);box-shadow:0 18px 50px rgba(0,0,0,.6)}}
+#inf2{{position:absolute;left:0;right:0;top:1262px;text-align:center;font-family:"Space Grotesk";font-weight:700;font-size:50px;color:{CREAM};opacity:0;text-shadow:0 4px 18px #000,0 0 40px #000}}
 #hdr{{position:absolute;left:100px;right:auto;top:128px;bottom:auto;height:64px;display:flex;align-items:center;gap:14px;background:rgba(10,15,30,.9);border-radius:32px;padding:0 26px;width:880px}}
 #hdr img{{height:34px}} #hdr .h{{font-family:"Space Grotesk";font-weight:700;font-size:30px;color:#fff}}
 #hdr .d{{margin-left:auto;font-family:"JetBrains Mono";font-weight:700;font-size:23px;letter-spacing:.14em;color:#B9C1E0}}
@@ -135,6 +143,16 @@ F("#q", {{opacity:1, y:0}}, {{opacity:0, y:-50, duration:.22, ease:"power2.in"}}
 F("#exp", {{opacity:0, y:50}}, {{opacity:1, y:0, duration:.4, ease:"power3.out"}}, TR+3.2);
 F("#cta", {{opacity:0, y:70, scale:.92}}, {{opacity:1, y:0, scale:1, duration:.4, ease:"back.out(1.6)"}}, TR+4.9);
 F("#cta", {{scale:1}}, {{scale:1.04, duration:.3, yoyo:true, repeat:3, ease:"sine.inOut"}}, TR+5.5);
+// giro final: el remate infiel
+const TF={TF};
+F("#exp", {{opacity:1, y:0}}, {{opacity:0, y:-60, duration:.22, ease:"power2.in"}}, TF-.25);
+F("#cta", {{opacity:1, y:0}}, {{opacity:0, y:60, duration:.22, ease:"power2.in"}}, TF-.25);
+F("#inf", {{opacity:0}}, {{opacity:1, duration:.01}}, TF);
+F("#inf .a", {{opacity:0, y:-40}}, {{opacity:1, y:0, duration:.3, ease:"power3.out"}}, TF);
+F("#inf .b", {{opacity:0, y:-40}}, {{opacity:1, y:0, duration:.3, ease:"power3.out"}}, TF+.75);
+F("#inf .c", {{opacity:0, scale:2.6, rotation:-3}}, {{opacity:1, scale:1, rotation:-3, duration:.22, ease:"power4.in"}}, TF+1.35);
+F("#inf", {{x:0}}, {{x:14, duration:.04, yoyo:true, repeat:7}}, TF+1.57);
+F("#inf2", {{opacity:0, y:30}}, {{opacity:1, y:0, duration:.35, ease:"power3.out"}}, TF+2.3);
 """
 
 sfx = [{"t": 0, "tipo": "whoosh_bajo", "vol": .9}, {"t": .02, "tipo": "golpe", "vol": .7}, {"t": .55, "tipo": "sello", "vol": .9},
@@ -142,7 +160,10 @@ sfx = [{"t": 0, "tipo": "whoosh_bajo", "vol": .9}, {"t": .02, "tipo": "golpe", "
 sfx += [{"t": TI + k, "tipo": "tic", "vol": .55 if k < AD - 3 else .95, "arg": 1700 if k % 2 else 2100} for k in range(int(AD))]
 sfx += [{"t": TR - 3, "tipo": "latido", "vol": .7}, {"t": TR - 2, "tipo": "latido", "vol": .8}, {"t": TR - 1.25, "tipo": "riser", "vol": .9},
         {"t": TR, "tipo": "caida", "vol": 1}, {"t": TR + .01, "tipo": "golpe", "vol": 1}, {"t": TR + 1.3, "tipo": "pop", "vol": .8},
-        {"t": TR + 3.2, "tipo": "swish", "vol": .6}, {"t": TR + 4.9, "tipo": "notif", "vol": .9}]
+        {"t": TR + 3.2, "tipo": "swish", "vol": .6}, {"t": TR + 4.9, "tipo": "notif", "vol": .9},
+        {"t": TF - .25, "tipo": "whoosh", "vol": .7}, {"t": TF, "tipo": "pop", "vol": .7}, {"t": TF + .75, "tipo": "pop", "vol": .8},
+        {"t": TF + 1.33, "tipo": "whoosh_baja", "vol": .8}, {"t": TF + 1.57, "tipo": "sello", "vol": 1}, {"t": TF + 1.58, "tipo": "golpe", "vol": .9},
+        {"t": TF + 2.3, "tipo": "swish", "vol": .5}]
 
 CAPTION = """Tu cerebro tiene una falla. Y este video la activa.
 
@@ -154,7 +175,7 @@ Dato que no entró en el video: Aristóteles ya lo había notado hace más de 2.
 
 Probalo de nuevo, pero esta vez, cuando termine, mirá tu mano.
 
-Mandáselo a alguien sin decirle qué va a pasar.
+Mandáselo a alguien sin decirle qué va a pasar. Y si no se te movió... no se lo mandes a tu pareja.
 
 Si te marea, no lo mires de nuevo.
 Video hecho con código.
@@ -167,4 +188,4 @@ if __name__ == "__main__":
     if "--render" in sys.argv:
         render(work, sys.argv[sys.argv.index("--render") + 1])
     else:
-        snapshot(work, [0.0, .5, 1.6, 3.4, 4.6, 8.0, 17.5, TR - .2, TR + .5, TR + 2.2, TR + 4.2, D - .3])
+        snapshot(work, [0.0, .5, 1.6, 3.4, 4.6, 8.0, 17.5, TR - .2, TR + .5, TR + 2.2, TR + 4.2, TF + .9, TF + 1.7, D - .3])

@@ -17,7 +17,7 @@ Dato que no entró en el video: Aristóteles ya lo había notado hace más de 2.
 
 Probalo de nuevo, pero esta vez, cuando termine, mirá tu mano.
 
-Mandáselo a alguien sin decirle qué va a pasar.
+Mandáselo a alguien sin decirle qué va a pasar. Y si no se te movió... no se lo mandes a tu pareja.
 
 Si te marea, no lo mires de nuevo.
 Video hecho con código.
