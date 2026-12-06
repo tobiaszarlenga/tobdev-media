@@ -1634,7 +1634,7 @@ def pick_transitions(guion, n, seed):
         tr = [t if t in TRANSITIONS else "zoom" for t in tr]
         return [tr[i % len(tr)] for i in range(n)]
     rnd = random.Random(seed)
-    pool = [t for t in TRANSITIONS if t not in ("corte", "continuo")]
+    pool = [t for t in TRANSITIONS if t not in ("corte", "continuo", "scroll")]
     out, uses = [], {}
     for i in range(n):
         cands = [t for t in pool if (not out or t != out[-1]) and uses.get(t, 0) < 2]
@@ -1688,6 +1688,8 @@ def build_html(guion, beats, groups, D):
                                       ("Poppins", "Poppins", (400, 700), "ttf", "truetype"))
         for w in ws)
     fonts += '@font-face{font-family:"Lora";font-weight:400 700;font-style:normal;font-display:block;src:url("assets/fonts/Lora-Variable.ttf") format("truetype");}\n'
+    fonts += "".join(f'@font-face{{font-family:"{fam}";font-weight:{w};font-style:normal;font-display:block;src:url("assets/fonts/{fn}-{w}.woff2") format("woff2");}}\n'
+                     for fam, fn, w in (("Anton", "Anton", 400), ("Archivo Black", "ArchivoBlack", 400), ("Space Grotesk", "SpaceGrotesk", 500), ("Space Grotesk", "SpaceGrotesk", 700)))  # v3.1: tipografías para ilustraciones
     lum = (0.2126 * r + 0.7152 * g + 0.0722 * bl) / 255
     on_acc = "#0A0E1A" if lum > 0.55 else "#FFFFFF"  # texto legible sobre el color de acento
     br, bg_, bb = hex_rgb(THEMES[tema]["bg"])
@@ -1747,7 +1749,8 @@ def build_html(guion, beats, groups, D):
     js = (JS.replace("__ILU__", "const ILU = {" + ilu + "};").replace("__ACC__", acc).replace("__D__", str(round(D, 3)))
           .replace("__CALLS__", json.dumps(calls)).replace("__CAPS__", json.dumps(cap_js))
           .replace("__ENDT__", str(round(end_t, 3))).replace("__SEED__", str(seed % 100000)).replace("__TEMA__", tema)
-          .replace("__MARCA__", "true" if marca else "false").replace("__SUB__", json.dumps(sub_modo(guion))))
+          .replace("__MARCA__", "true" if marca else "false").replace("__SUB__", json.dumps(sub_modo(guion)))
+          .replace("__PORT__", "true" if guion.get("portada") else "false"))
     return f"""<!doctype html>
 <html lang="es" data-tema="{tema}"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
 <script src="assets/gsap.min.js"></script><style>{fonts}{css}</style></head>
@@ -3375,31 +3378,40 @@ const TXT = getComputedStyle(document.documentElement).getPropertyValue("--text"
 const DONE = MARCA ? TXT : (getComputedStyle(document.documentElement).getPropertyValue("--cap-done").trim() || "#C6CFE0");
 const ONACC = getComputedStyle(document.documentElement).getPropertyValue("--on-acc").trim() || "#FFFFFF";
 const SUB = __SUB__, ACCC = "__ACC__", CLEAR = "rgba(0,0,0,0)";
+const PORT = __PORT__;  // v3.1 `portada`: el primer subtítulo ya está en el cuadro 0 (sirve de portada del reel)
 CAPS.forEach(g => {
   const el = "#g"+g.g;
   if (!g.low && SUB === "bloque") {
     // 1 a 3 palabras grandes que entran juntas con un golpe; la clave va en el color de acento
-    F(el, {opacity:0, scale:.8, y:20}, {opacity:1, scale:1, y:0, duration:.13, ease:"back.out(2.2)"}, g.t0);
+    if (PORT && g.g === 0) {
+      gsap.set(el, {opacity:1}); g.w.forEach(([w, t0, t1, kw]) => gsap.set("#"+w, {opacity:1, color:kw ? ACCC : TXT}));
+      F(el, {scale:1.14}, {scale:1, duration:.32, ease:"back.out(2.4)"}, 0);
+    } else {
+      F(el, {opacity:0, scale:.8, y:20}, {opacity:1, scale:1, y:0, duration:.13, ease:"back.out(2.2)"}, g.t0);
+      g.w.forEach(([w, t0, t1, kw]) => F("#"+w, {opacity:0, color:kw ? ACCC : TXT}, {opacity:1, color:kw ? ACCC : TXT, duration:.01}, g.t0));
+    }
     F(el, {opacity:1}, {opacity:0, duration:.05}, g.t1-.1);  // termina antes de que entre el grupo siguiente
-    g.w.forEach(([w, t0, t1, kw]) => F("#"+w, {opacity:0, color:kw ? ACCC : TXT}, {opacity:1, color:kw ? ACCC : TXT, duration:.01}, g.t0));
     return;
   }
   if (!g.low && SUB === "karaoke") {
     // la frase entera aparece apagada y una pastilla del color de acento va saltando a la palabra que suena
-    F(el, {opacity:0, y:14}, {opacity:1, y:0, duration:.14, ease:"power2.out"}, g.t0);
+    const p0 = PORT && g.g === 0;
+    if (p0) gsap.set(el, {opacity:1}); else F(el, {opacity:0, y:14}, {opacity:1, y:0, duration:.14, ease:"power2.out"}, g.t0);
     F(el, {opacity:1}, {opacity:0, duration:.06}, g.t1-.1);
     g.w.forEach(([w, t0, t1, kw]) => {
-      F("#"+w, {opacity:0}, {opacity:.4, color:TXT, backgroundColor:CLEAR, duration:.01}, g.t0);
-      F("#"+w, {opacity:.4, color:TXT, backgroundColor:CLEAR, scale:1}, {opacity:1, color:ONACC, backgroundColor:ACCC, scale:1.07, duration:.07, ease:"power2.out"}, t0);
+      if (p0) gsap.set("#"+w, {opacity:.82, color:TXT, backgroundColor:CLEAR}); else F("#"+w, {opacity:0}, {opacity:.4, color:TXT, backgroundColor:CLEAR, duration:.01}, g.t0);
+      F("#"+w, {opacity:p0 ? .82 : .4, color:TXT, backgroundColor:CLEAR, scale:1}, {opacity:1, color:ONACC, backgroundColor:ACCC, scale:1.07, duration:.07, ease:"power2.out"}, t0);
       F("#"+w, {opacity:1, color:ONACC, backgroundColor:ACCC, scale:1.07}, {opacity:1, color:kw ? ACCC : TXT, backgroundColor:CLEAR, scale:1, duration:.1}, Math.max(t0+.09, t1-.03));
     });
     return;
   }
-  F(el, {opacity:0}, {opacity:1, duration:.01}, g.t0);
+  const p0 = PORT && g.g === 0 && !g.low && !MARCA;
+  if (p0) gsap.set(el, {opacity:1}); else F(el, {opacity:0}, {opacity:1, duration:.01}, g.t0);
   F(el, {opacity:1}, {opacity:0, duration:.1}, g.t1-.1);
   const on = g.low ? "#FFFFFF" : TXT, done = g.low ? "rgba(255,255,255,.78)" : DONE;
   g.w.forEach(([w, t0, t1, kw]) => {
-    if (MARCA && !g.low) F("#"+w, {opacity:0, y:22, filter:"blur(8px)", color:on}, {opacity:1, y:0, filter:"blur(0px)", duration:.26, ease:"power2.out"}, t0);
+    if (p0) { gsap.set("#"+w, {opacity:.42, color:on}); F("#"+w, {opacity:.42, scale:1.08}, {opacity:1, scale:1, duration:.14, ease:"power2.out"}, t0); }
+    else if (MARCA && !g.low) F("#"+w, {opacity:0, y:22, filter:"blur(8px)", color:on}, {opacity:1, y:0, filter:"blur(0px)", duration:.26, ease:"power2.out"}, t0);
     else F("#"+w, {opacity:0, y:16, scale:1.08, color:on}, {opacity:1, y:0, scale:1, duration:.14, ease:"power2.out"}, t0);
     if (!kw && !MARCA) F("#"+w, {color:on}, {color:done, duration:.25}, t1+.05);
   });
