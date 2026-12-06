@@ -3410,7 +3410,7 @@ CAPS.forEach(g => {
   F(el, {opacity:1}, {opacity:0, duration:.1}, g.t1-.1);
   const on = g.low ? "#FFFFFF" : TXT, done = g.low ? "rgba(255,255,255,.78)" : DONE;
   g.w.forEach(([w, t0, t1, kw]) => {
-    if (p0) { gsap.set("#"+w, {opacity:.42, color:on}); F("#"+w, {opacity:.42, scale:1.08}, {opacity:1, scale:1, duration:.14, ease:"power2.out"}, t0); }
+    if (p0) { gsap.set("#"+w, {opacity:.8, color:on}); F("#"+w, {opacity:.8, scale:1.08}, {opacity:1, scale:1, duration:.14, ease:"power2.out"}, t0); }
     else if (MARCA && !g.low) F("#"+w, {opacity:0, y:22, filter:"blur(8px)", color:on}, {opacity:1, y:0, filter:"blur(0px)", duration:.26, ease:"power2.out"}, t0);
     else F("#"+w, {opacity:0, y:16, scale:1.08, color:on}, {opacity:1, y:0, scale:1, duration:.14, ease:"power2.out"}, t0);
     if (!kw && !MARCA) F("#"+w, {color:on}, {color:done, duration:.25}, t1+.05);
