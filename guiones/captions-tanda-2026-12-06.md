@@ -121,3 +121,23 @@ Mandáselo a alguien sin decirle qué va a pasar.
 Video hecho con código.
 
 #ilusionoptica #cerebro #neurociencia #curiosidades #psicologia #experimento #colores
+
+---
+
+## 6. bug-cerebro-03-stroop.mp4 · “Decí el color, no la palabra” (25 s, sin voz)
+
+Decí el color, no la palabra. En voz alta. Parece fácil.
+
+Si te trabaste, no sos vos: es el efecto Stroop. Leer es tan automático que tu cerebro lee la palabra aunque no quieras, y esa lectura choca con el color que estás tratando de decir. Por eso tardás más y te equivocás.
+
+Lo publicó el psicólogo John Ridley Stroop en 1935 y es uno de los experimentos más repetidos de la historia de la psicología.
+
+Dato que no entró en el video: el test original no era en una pantalla. Eran láminas con 100 palabras y se medía cuánto tardaba cada persona en decir todos los colores.
+
+¿Hasta qué número llegaste sin trabarte? Comentalo.
+
+Mandáselo a alguien y que lo diga en voz alta.
+
+Video hecho con código.
+
+#cerebro #psicologia #desafio #atencion #curiosidades #neurociencia #experimento
