@@ -1,0 +1,172 @@
+{
+ "etiqueta": "TIP #5",
+ "fuente": "Claude Code Docs · Common workflows",
+ "acento": "#D97757",
+ "tema": "poster",
+ "musica": "retro",
+ "subtitulos": "karaoke",
+ "transiciones": [
+  "flash",
+  "rise",
+  "whip",
+  "swing",
+  "wipe",
+  "iris",
+  "flash",
+  "zoom",
+  "rise"
+ ],
+ "voz_archivo": "/tmp/voz-2026-12-07.mp3",
+ "beats": [
+  {
+   "texto": "Dejá de explicarle el error a {Claude Code|Claude Code} con palabras. *Mostráselo*.",
+   "escena": {
+    "tipo": "impacto",
+    "logo": "claude",
+    "por_linea": 2
+   }
+  },
+  {
+   "texto": "Sacás una *captura de pantalla* de lo que se rompió, y la pegás directo en la terminal.",
+   "escena": {
+    "tipo": "navegador",
+    "url": "turnos.consultorio-demo.com",
+    "pestanas": [
+     "Reservar turno"
+    ],
+    "titulo": "Error al guardar el turno",
+    "en": "captura"
+   }
+  },
+  {
+   "texto": "El atajo es {Ctrl+V|control ve}. En {Windows|uindous}, {Alt+V|alt ve}.",
+   "escena": {
+    "tipo": "tabla",
+    "titulo": "Pegar una imagen",
+    "columnas": [
+     "Dónde",
+     "Atajo"
+    ],
+    "filas": [
+     [
+      "Mac y Linux",
+      "Ctrl+V"
+     ],
+     [
+      "iTerm2",
+      "Cmd+V"
+     ],
+     [
+      "Windows y WSL",
+      "Alt+V"
+     ]
+    ],
+    "marcar": 2,
+    "en": "Windows"
+   }
+  },
+  {
+   "texto": "En tu mensaje aparece una etiqueta con el *número de imagen*, y la nombrás en el pedido.",
+   "escena": {
+    "tipo": "terminal",
+    "titulo": "claude — ~/turnos",
+    "lineas": [
+     {
+      "tipo": "cmd",
+      "texto": "[Image #1] ¿Por qué falla el botón Guardar?",
+      "en": "etiqueta"
+     },
+     {
+      "tipo": "out",
+      "texto": "Leo la captura: el formulario manda la fecha vacía.",
+      "en": "nombrás"
+     },
+     {
+      "tipo": "ok",
+      "texto": "Encontré el error en reservar.js",
+      "en": "pedido"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "¿No querés copiar? *Arrastrá* la imagen a la ventana, o pasale la ruta del archivo.",
+   "escena": {
+    "tipo": "flujo",
+    "entradas": [
+     {
+      "texto": "Arrastrar a la ventana",
+      "icono": "flecha",
+      "en": "Arrastrá"
+     },
+     {
+      "texto": "Ruta del archivo",
+      "icono": "codigo",
+      "en": "ruta"
+     }
+    ],
+    "salida": "Claude ve la imagen",
+    "en": "archivo"
+   }
+  },
+  {
+   "texto": "Sirve para lo que no se copia como texto: un error en pantalla, un diagrama, *un diseño*.",
+   "escena": {
+    "tipo": "capas",
+    "items": [
+     "Error en pantalla",
+     "Diagrama de la base",
+     "Diseño de la página"
+    ],
+    "en": "diseño"
+   }
+  },
+  {
+   "texto": "Le pasás el diseño, y le pedís el código para que *quede igual*.",
+   "escena": {
+    "tipo": "boceto",
+    "etiqueta": "CSS listo",
+    "boton": "Reservar",
+    "en": "igual"
+   }
+  },
+  {
+   "texto": "Y podés pegar varias en la misma conversación: el antes, el después, *el error*.",
+   "escena": {
+    "tipo": "triturar",
+    "archivo": "captura-error.png",
+    "lineas": [
+     "Turno del martes · 10:30",
+     "Paciente: Sofía Demo",
+     "Error: no se pudo guardar"
+    ],
+    "en": "varias",
+    "destino": "Claude Code",
+    "contador": 3,
+    "unidad": "imágenes"
+   }
+  },
+  {
+   "texto": "*Guardalo* para la próxima vez que algo se rompa y no sepas cómo explicarlo.",
+   "escena": {
+    "tipo": "interruptor",
+    "ruta": "Instagram › Guardados",
+    "titulo": "Tip #5: pegar capturas",
+    "sub": "Para cuando algo se rompa",
+    "desde": "off",
+    "en": "Guardalo",
+    "texto_on": "GUARDADO",
+    "texto_off": "SIN GUARDAR",
+    "nota": "Guardado"
+   }
+  },
+  {
+   "texto": "Seguí a {@tobdev.ia|tob dev} para más tips de {Claude|Claude}.",
+   "escena": {
+    "tipo": "cierre",
+    "sub": "Tips de Claude y Claude Code",
+    "cta": "Guardalo"
+   }
+  }
+ ]
+}
