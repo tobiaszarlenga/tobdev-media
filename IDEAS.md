@@ -8,7 +8,7 @@ Ideas para los días sin noticia y para cada pilar. **Antes de usar cualquiera, 
 - [x] Modo plan: que primero arme el plan y recién después toque código (2026-10-26)
 - [x] `/clear` y `/compact`: no llenar el contexto con conversaciones viejas (2026-11-23, con `/context`)
 - [x] Volver atrás: deshacer lo que hizo Claude Code en una sesión (2026-11-30, `/rewind` y Esc Esc, doc de checkpointing)
-- [ ] Pegarle una captura de pantalla para que entienda el error o el diseño (verificar cómo se pega en la terminal)
+- [x] Pegarle una captura de pantalla para que entienda el error o el diseño (2026-12-07, doc Common workflows + Interactive mode: Ctrl+V / Cmd+V iTerm2 / Alt+V Windows-WSL)
 - [ ] Skills: enseñarle un procedimiento una vez y que lo use siempre (verificar en la doc de skills)
 - [ ] Hooks: bloquear acciones que nunca querés que haga, por ejemplo tocar un archivo (la doc menciona PreToolUse)
 - [ ] Subagentes: dividir una tarea grande en partes (verificar en la doc)

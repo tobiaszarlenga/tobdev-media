@@ -1020,6 +1020,31 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-07",
+   "pilar": "tip",
+   "serie": "TIP #5",
+   "titulo": "Pegarle una captura de pantalla a Claude Code: Ctrl+V (Cmd+V en iTerm2, Alt+V en Windows/WSL), arrastrar o pasar la ruta; [Image #N] para nombrarla",
+   "url_fuente": "https://code.claude.com/docs/en/common-workflows",
+   "video": "videos/2026-12-07.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-4954510294720885842",
+   "acento": "#D97757",
+   "tema": "poster",
+   "musica": "retro",
+   "escenas": [
+    "impacto",
+    "navegador",
+    "tabla",
+    "terminal",
+    "flujo",
+    "capas",
+    "boceto",
+    "triturar",
+    "interruptor",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }
