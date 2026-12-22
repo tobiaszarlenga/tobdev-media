@@ -1,0 +1,188 @@
+{
+ "etiqueta": "22 DIC",
+ "fuente": "Anthropic · anuncio oficial (21 DIC 2026)",
+ "acento": "#11BFD6",
+ "tema": "neon",
+ "musica": "tech",
+ "subtitulos": "bloque",
+ "transiciones": [
+  "flash",
+  "rise",
+  "whip",
+  "wipe",
+  "iris",
+  "zoom",
+  "flash",
+  "swing",
+  "rise"
+ ],
+ "beats": [
+  {
+   "texto": "{Claude|Claude} tiene modelos nuevos, y *no aumentó* el precio.",
+   "escena": {
+    "tipo": "marcas",
+    "titulo": "Modelos nuevos",
+    "logos": [
+     {
+      "marca": "claude",
+      "texto": "Opus 5.6 · Sonnet 5.6",
+      "estado": "Mismo precio",
+      "ok": true,
+      "en": "precio"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "{Anthropic|antrópic} lanzó {Claude Opus 5.6|Claude Opus cinco punto seis} y {Sonnet 5.6|Sonet cinco punto seis}.",
+   "escena": {
+    "tipo": "titular",
+    "titulo": "Anthropic lanza *Claude Opus 5.6* y Sonnet 5.6",
+    "bajada": "Dos modelos nuevos para las apps de Claude, Claude Code y la API",
+    "medio": "Anthropic",
+    "fecha": "21 DIC 2026",
+    "etiqueta": "NUEVO",
+    "logo": "anthropic",
+    "en": "Opus"
+   }
+  },
+  {
+   "texto": "En la {API|a pe i}, cuestan *lo mismo* por {token|tóken} que los anteriores.",
+   "escena": {
+    "tipo": "cita",
+    "texto": "Con los mismos precios por token de entrada y salida que los modelos 5.5.",
+    "autor": "Anthropic",
+    "cargo": "Changelog · 21 DIC 2026 (traducido)",
+    "en": "cuestan",
+    "en_autor": "anteriores"
+   }
+  },
+  {
+   "texto": "{Sonnet|Sonet} pasa a ser el modelo del plan *gratis*. {Opus|Opus}, en los pagos.",
+   "escena": {
+    "tipo": "chips",
+    "estilo": "etiqueta",
+    "items": [
+     {
+      "texto": "Gratis: Sonnet 5.6",
+      "icono": "usuario",
+      "en": "gratis"
+     },
+     {
+      "texto": "Pagos: Opus 5.6 y Sonnet 5.6",
+      "icono": "estrella",
+      "en": "pagos"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Según {Anthropic|antrópic}, {Opus|Opus} lee las fuentes *a fondo* y revisa más su trabajo.",
+   "escena": {
+    "tipo": "firma",
+    "titulo": "Informe de fuentes",
+    "lineas": [
+     "Fuentes leídas completas",
+     "Datos contrastados",
+     "Trabajo revisado antes de entregar"
+    ],
+    "etiqueta": "Revisado por",
+    "nombre": "Opus 5.6",
+    "en": "trabajo"
+   }
+  },
+  {
+   "texto": "Armando un rompecabezas con la compu, terminó las cinco veces. El {Opus|Opus} anterior, *ninguna*.",
+   "escena": {
+    "tipo": "tabla",
+    "titulo": "Rompecabezas usando la compu",
+    "columnas": [
+     "Modelo",
+     "Intentos terminados"
+    ],
+    "filas": [
+     [
+      "Opus 5.6",
+      "5 de 5"
+     ],
+     [
+      "Opus 5.5",
+      "0 de 5"
+     ]
+    ],
+    "marcar": 0,
+    "en": "ninguna"
+   }
+  },
+  {
+   "texto": "{Sonnet|Sonet} encontró el *{94%|noventa y cuatro por ciento}* de los errores de una auditoría. El anterior, el {65|sesenta y cinco}.",
+   "escena": {
+    "tipo": "ranking",
+    "titulo": "Errores encontrados en una auditoría",
+    "filas": [
+     {
+      "logo": "claude",
+      "texto": "Sonnet 5.6",
+      "valor": 94,
+      "en": "encontró"
+     },
+     {
+      "logo": "claude",
+      "texto": "Sonnet 5.5",
+      "valor": 65,
+      "en": "anterior"
+     }
+    ],
+    "marcar": 0,
+    "sufijo": "%",
+    "escala": "100",
+    "nota": "Fuente: Anthropic"
+   }
+  },
+  {
+   "texto": "Y hasta el tres de enero, varios planes pagos tienen *hasta el doble* de uso.",
+   "escena": {
+    "tipo": "calendario",
+    "mes": "Diciembre",
+    "anio": 2026,
+    "inicio": 1,
+    "cantidad": 31,
+    "marcas": [
+     {
+      "dia": 21,
+      "texto": "Hasta x2",
+      "en": "tres"
+     },
+     {
+      "dia": 31,
+      "texto": "Sigue",
+      "en": "doble"
+     }
+    ]
+   }
+  },
+  {
+   "texto": "Ojo: en temas sensibles, como ciberseguridad, algunas consultas se *derivan* a modelos anteriores.",
+   "escena": {
+    "tipo": "interruptor",
+    "ruta": "Seguridad › Temas sensibles",
+    "titulo": "Derivar a un modelo anterior",
+    "sub": "Por ejemplo, ciberseguridad",
+    "desde": "off",
+    "en": "derivan",
+    "texto_on": "ACTIVADO",
+    "texto_off": "DESACTIVADO",
+    "nota": "Según Anthropic"
+   }
+  },
+  {
+   "texto": "¿Lo probarías en tu negocio? Comentalo, y seguí a {@tobdev.ia|tob dev}.",
+   "escena": {
+    "tipo": "cierre",
+    "sub": "Noticias de IA, sin vueltas",
+    "cta": "Comentá y seguinos"
+   }
+  }
+ ],
+ "voz_archivo": "/tmp/voz-2026-12-22.mp3"
+}
