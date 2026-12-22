@@ -1045,6 +1045,31 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-22",
+   "pilar": "noticia",
+   "serie": "22 DIC",
+   "titulo": "Claude Opus 5.6 y Sonnet 5.6: modelos nuevos al mismo precio",
+   "url_fuente": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+   "video": "videos/2026-12-22.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-93421359203529837",
+   "acento": "#11BFD6",
+   "tema": "neon",
+   "musica": "tech",
+   "escenas": [
+    "marcas",
+    "titular",
+    "cita",
+    "chips",
+    "firma",
+    "tabla",
+    "ranking",
+    "calendario",
+    "interruptor",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }
