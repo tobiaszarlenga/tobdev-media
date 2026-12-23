@@ -1,0 +1,153 @@
+{
+ "etiqueta": "PARA TODOS #7",
+ "fuente": "Bainbridge, Automatica 1983 · Budzyń y otros, Lancet Gastroenterol Hepatol 2025",
+ "acento": "#2FA39C",
+ "tema": "cine",
+ "musica": "suave",
+ "subtitulos": "karaoke",
+ "transiciones": [
+  "rise",
+  "wipe",
+  "iris",
+  "swing",
+  "zoom",
+  "rise",
+  "wipe",
+  "iris"
+ ],
+ "beats": [
+  {
+   "texto": "Cuanto más trabajo le das a la máquina, *más importante* se vuelve la persona que queda.",
+   "escena": {
+    "tipo": "retrato",
+    "archivo": "img/2026-12-23-cabina.jpg",
+    "credito": "Ilustración generada con IA",
+    "parecido": {
+     "texto": "Trabajo automatizado",
+     "valor": 90,
+     "en": "máquina"
+    },
+    "afinidad": {
+     "texto": "Práctica del humano",
+     "desde": 80,
+     "valor": 20,
+     "en": "importante"
+    }
+   }
+  },
+  {
+   "texto": "Lo escribió la psicóloga {Lisanne Bainbridge|lisán béinbrich} en mil novecientos ochenta y tres. Lo llamó *ironías de la automatización*.",
+   "escena": {
+    "tipo": "imagen",
+    "archivo": "img/2026-12-23-paper.jpg",
+    "credito": "Ilustración generada con IA",
+    "encuadre": "tarjeta",
+    "titulo": "*Ironías de la automatización* · 1983",
+    "movimiento": "acercar",
+    "en": "ironías"
+   }
+  },
+  {
+   "texto": "Primera ironía: la máquina se queda con lo fácil, y a la persona le toca *lo que nadie supo automatizar*.",
+   "escena": {
+    "tipo": "balanza",
+    "a": {
+     "texto": "La máquina: lo rutinario",
+     "flecha": "↑"
+    },
+    "b": {
+     "texto": "Vos: lo raro y lo difícil",
+     "flecha": "↓"
+    },
+    "en": "toca",
+    "nota": "ironía 1"
+   }
+  },
+  {
+   "texto": "Segunda: vigilar una pantalla donde casi nunca pasa nada. Según ella, nadie sostiene bien esa atención *más de media hora*.",
+   "escena": {
+    "tipo": "anillo",
+    "valor": 30,
+    "sufijo": " min",
+    "desde": 0,
+    "etiqueta": "atención efectiva, *más o menos*",
+    "en": "media"
+   }
+  },
+  {
+   "texto": "Y la tercera: lo que no practicás, *se oxida*. Y el día que la máquina falla, te toca a vos.",
+   "escena": {
+    "tipo": "cerebro",
+    "a": {
+     "titulo": "Con práctica"
+    },
+    "b": {
+     "titulo": "Sin práctica"
+    },
+    "densidad": [
+     0.85,
+     0.3
+    ],
+    "en": "oxida",
+    "etiqueta": "lo que no se usa *se pierde*"
+   }
+  },
+  {
+   "texto": "En dos mil veinticinco se midió en médicos. Diecinueve especialistas de cuatro centros de Polonia empezaron a usar una {IA|inteligencia artificial} que les marcaba *pólipos* en las colonoscopías.",
+   "escena": {
+    "tipo": "imagen",
+    "archivo": "img/2026-12-23-monitor.jpg",
+    "credito": "Ilustración generada con IA",
+    "movimiento": "derecha",
+    "en": "pólipos"
+   }
+  },
+  {
+   "texto": "Cuando volvieron a trabajar sin ella, detectaban menos que antes: del veintiocho al *veintidós por ciento*.",
+   "escena": {
+    "tipo": "grafico",
+    "titulo": "Detección de adenomas",
+    "barras": [
+     {
+      "label": "Antes de la IA",
+      "valor": 28.4,
+      "texto": "28,4%"
+     },
+     {
+      "label": "Con IA",
+      "valor": 25.3,
+      "texto": "25,3%"
+     },
+     {
+      "label": "Después, sin IA",
+      "valor": 22.4,
+      "texto": "22,4%"
+     }
+    ],
+    "marcar": 2,
+    "en": "veintidós"
+   }
+  },
+  {
+   "texto": "Es un estudio observacional, no prueba la causa. Pero la regla sirve igual: que la {IA|inteligencia artificial} haga lo repetitivo, y *vos seguí practicando*.",
+   "escena": {
+    "tipo": "firma",
+    "titulo": "Regla práctica",
+    "lineas": [
+     "La IA hace lo repetitivo",
+     "Vos seguís practicando lo importante"
+    ],
+    "etiqueta": "Firmado por",
+    "nombre": "vos",
+    "en": "practicando"
+   }
+  },
+  {
+   "texto": "¿Qué cosa ya *no sabés hacer* sin la {IA|inteligencia artificial}? Contámelo, y seguí a {@tobdev.ia|tob dev}.",
+   "escena": {
+    "tipo": "cierre"
+   }
+  }
+ ],
+ "voz_archivo": "/tmp/voz-2026-12-23.mp3"
+}
