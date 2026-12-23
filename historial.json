@@ -1070,6 +1070,30 @@
     "cierre"
    ],
    "voz": "elevenlabs"
+  },
+  {
+   "fecha": "2026-12-23",
+   "pilar": "para_todos",
+   "serie": "PARA TODOS #7",
+   "titulo": "Ironías de la automatización (Bainbridge, 1983): cuanto más automatizás, más importa el humano que queda; estudio 2025 en Polonia: endoscopistas detectaron menos adenomas sin IA después de usarla (28,4% → 22,4%) (ensayo)",
+   "url_fuente": "https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf · https://ascopost.com/articles/2025/08-august/routine-ai-assistance-may-lead-to-loss-of-skills-in-endoscopists-study-shows/",
+   "video": "videos/2026-12-23.mp4",
+   "metricool": "https://app.metricool.com/planner/calendar?blogId=7428605&openWithPostUuid=-1156505383617279467",
+   "acento": "#2FA39C",
+   "tema": "cine",
+   "musica": "suave",
+   "escenas": [
+    "retrato",
+    "imagen",
+    "balanza",
+    "anillo",
+    "cerebro",
+    "imagen",
+    "grafico",
+    "firma",
+    "cierre"
+   ],
+   "voz": "elevenlabs"
   }
  ]
 }
