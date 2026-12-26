@@ -58,7 +58,7 @@ Para reels de historias, mitos y curiosidades con dibujos animados (sin IA gener
 
 ## Reglas del guion
 
-1. **8 a 12 beats, 40 a 55 segundos** en total (unas 110–140 palabras).
+1. **20 a 30 segundos en total, 60 a 85 palabras, y un plano nuevo cada 2 segundos o menos** (v3.4, pedido de Tob del 26/12/2026: videos rápidos y sin pausas de más; antes eran 40 a 55 s). Son 10 a 15 beats de una frase corta cada uno (9 palabras como máximo), o menos beats con cambios de plano adentro. Ningún plano dura más de 3 s. Ver "Ritmo" más abajo.
 2. **Beat 1 = gancho**: el resultado o la acción concreta, nunca "Hoy les traigo una noticia". Ej.: "Escribís una frase, y ChatGPT te arma la presentación entera."
 3. Orden sugerido: gancho → qué es (con la empresa) → cómo funciona (2–3 beats) → límite o dato real (planes, precio, países) → `frase` "¿Y para tu negocio?" → usos concretos → advertencia honesta si corresponde → `cierre`.
 4. **Variedad (lo que más se nota)**: cada beat cambia de escena, nunca dos beats seguidos usan el mismo `tipo`, **al menos 5 tipos distintos** por reel y **al menos 2 tipos que no hayan aparecido en los últimos 3 reels** (mirá `escenas` en `historial.json`; `--revisar` te dice cuáles están libres). No arranques con el mismo tipo que el reel anterior, cambiá `tema`, `musica` y `acento` respecto del anterior. Si una idea pide una escena que no existe, se crea (ver `TAREA.md` / la skill).
@@ -67,6 +67,22 @@ Para reels de historias, mitos y curiosidades con dibujos animados (sin IA gener
 7. Ver `CONTENIDO.md` para ganchos y llamados a la acción por pilar.
 8. Voz TobDev: rioplatense con voseo, directo, sin hype (nada de "revolucionario", "increíble", "cambia todo"). Sin emojis.
 9. El último beat siempre es `cierre`, con "Seguí a {@tobdev.ia|tob dev}" y el remate del pilar (por ejemplo, "para más tips de {Claude|clod}").
+
+## Ritmo (v3.4, 26/12/2026)
+
+Regla de Tob: los videos van rápido, sin momentos quietos ni pausas de más. Sale de medir los reels: en "Llegué tarde 01" (24/12, 85% de salida en 3 s) uno de cada cuatro segundos de la voz era silencio y cada plano duraba 4,6 s; el reel del USB (25/12, el más visto de la cuenta) cambia de plano cada 3,4 s y todavía es lento contra las referencias (Zack D. Films: un plano cada 1,2 s; "Talento vs Disciplina": cada 1,7 s).
+
+- **Duración**: 20 a 30 s. Un video que tiene que ser más largo (demo para un cliente, video de marca) lo declara: `"duracion": [30, 50]`.
+- **Planos**: uno nuevo cada 2 s o menos; ninguno de más de 3 s. Un beat = una frase de hasta 9 palabras = un plano. Si una escena cambia de plano adentro (la cámara salta, entra otro clip), se declara `"cortes": n` y cuenta como n + 1 planos. Mover la cámara despacio sobre la misma imagen no es un plano nuevo.
+- **Voz**: 2,8 palabras por segundo o más. El motor ya no estira las pausas: cada pausa entre frases queda entre `pausa_frases` (mínimo, 0,14 s por defecto; antes 0,42) y `pausa_max` (máximo, 0,30 s por defecto), y cualquier silencio más largo se recorta solo, sin regenerar la voz. Para una pausa de suspenso a propósito, subí `pausa_max` en ese guion; `"pausa_max": 0` no recorta nada. No uses etiquetas de pausa en el texto de la voz.
+- **Arranque**: la imagen del gancho está en el cuadro 0 y ya se mueve; la voz empieza antes de 0,3 s. Sin logo ni título de entrada.
+- **Final**: en reels de curiosidades e historias, `"sin_cierre": true`: el remate es la última frase y el último cuadro vuelve al primero (loop). La placa `cierre` queda para el reel diario, las promos y los videos de marca.
+- **Control**: el motor avisa antes de la voz (`AVISO ritmo: el beat N tiene X palabras…`, `el guion tiene X palabras…`) y después de armar imprime `RITMO <planos> planos en <D> s (uno cada <x> s) · voz <y> palabras/s · silencio más largo <z> s`, con un `AVISO ritmo` por cada cosa fuera de medida. Se corrigen todos antes de renderizar. Lo que sale de la voz ya generada se arregla sin regenerarla: partir un beat en dos por una coma (mismas palabras) o sumar un plano adentro. `"ritmo": false` apaga estos avisos (solo para videos que no son reels).
+
+## Clips de video y tiempos exactos por palabra (v3.2 y v3.3)
+
+- **Clip dentro de una escena `ilustracion`** (v3.2): `"video": {"archivo": "clips/plano.mp4", "desde": 0.3, "hasta": 3.9, "velocidad": 1}` pone ese tramo del clip a pantalla completa, debajo del SVG de la escena. Sirve para planos generados aparte (Gemini, Kling) con los textos y dibujos del motor encima. `archivo` es relativo al guion; `hasta` y `velocidad` son opcionales. El motor recorta el tramo, lo lleva a 1080x1920 y lo hace durar lo que dura la escena: si el tramo es más corto lo pasa más lento (hasta 0,6x) y al final congela el último cuadro. El segundo 0 del tramo coincide con el arranque de la escena. El clip queda en `#<id>-vw`: desde la escena se le puede animar `scale` o `x` para acercar o sacudir.
+- **Tiempos exactos por palabra** (v3.3): `"voz_palabras": "/ruta/voz-palabras.json"` (ruta absoluta, o relativa a la carpeta desde donde se corre el motor) con la lista de palabras y tiempos que devuelve el conector de ElevenLabs (`media[0].words` de `creative_get_flow_run_status`: `[{"text", "start", "end"}, …]`). Los subtítulos y los `cue()` caen exactamente donde suena cada palabra. Si la cantidad de palabras no coincide con la del guion, el motor avisa y sigue con el alineado de siempre.
 
 ## Zona segura (v2.9)
 

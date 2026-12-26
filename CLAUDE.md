@@ -18,6 +18,9 @@ Son solo referencia: se les quitaron los scripts por seguridad, así que no se e
 
 No instalar skills, plugins ni paquetes de autores desconocidos, ni nada que pida ejecutar código en la compu de Tob. Antes de sumar una skill de afuera: leerla entera, quitarle scripts y avisarle a Tob.
 
-## Ramas (2/12/2026)
+## Ramas (26/12/2026)
 
-`main` ya incluye el motor v3 (escena `ilustracion`, `plantilla/ilu.py`, subtítulos `bloque` y `karaoke`, voz de Fish). `motor-v3` quedó igualada a `main`: trabajar siempre desde `main`. Los personajes animados (`plantilla/personas.py`) y los generadores de las tandas del 21 y 22/11 siguen sin estar en el repo: están en `tanda-2-fuentes.zip` (lo tiene Tob).
+- `main`: motor v3 (escena `ilustracion`, `plantilla/ilu.py`, subtítulos `bloque` y `karaoke`, voz de Fish). Es la que usa el reel diario, en pausa desde el 23/12.
+- `tanda-2026-12-06`: motor v3.1 (personajes `plantilla/fig.py`, efectos de sonido `sfx.py`, composiciones sin voz `libre.py`, `sin_cierre`, `portada`). Sin unir a `main`.
+- `motor-v3.4` (esta rama, sale de `tanda-2026-12-06`): suma v3.2 (clips de video dentro de una escena), v3.3 (tiempos exactos por palabra) y v3.4 (ritmo: 20 a 30 s, un plano cada 2 s o menos, recorte de pausas largas y avisos `RITMO`). Es el motor más nuevo: los videos puntuales se hacen desde acá. Unirla a `main` es decisión de Tob: cambia cómo sale el reel diario.
+- Los generadores de las tandas del 21 y 22/11 (hechos con `personas.py`, que nunca llegó al repo y fue reemplazado por `fig.py`) siguen fuera del repo: están en `tanda-2-fuentes.zip` (lo tiene Tob).

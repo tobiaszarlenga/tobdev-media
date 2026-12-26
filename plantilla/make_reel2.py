@@ -260,6 +260,25 @@ def synth_external(guion, beats, path):
         b["t_end"] = m(b["t_end"])
         for w in b["words"]:
             w["t0"], w["t1"] = m(w["t0"]), m(w["t1"])
+    vp = guion.get("voz_palabras")  # v3.3: tiempos exactos por palabra (el conector de ElevenLabs los devuelve en `media[].words`)
+    if vp:
+        try:
+            ew = [x for x in json.load(open(vp)) if x.get("type", "word") == "word"]
+            need = sum(len(w["pron"].split()) for b in beats for w in b["words"])
+            if need != len(ew):
+                print(f"AVISO voz_palabras: el archivo trae {len(ew)} palabras y el guion dice {need}; sigo con el alineado")
+            else:
+                off, k = lead - guion["_trim0"], 0
+                for b in beats:
+                    for w in b["words"]:
+                        n_ = len(w["pron"].split())
+                        w["t0"], w["t1"] = ew[k]["start"] + off, ew[k + n_ - 1]["end"] + off
+                        k += n_
+                    b["t_speech"], b["t_end"] = b["words"][0]["t0"], b["words"][-1]["t1"]
+                guion["_tiempos_exactos"] = True
+                print("VOZ tiempos exactos por palabra:", len(ew))
+        except Exception as ex:
+            print("AVISO voz_palabras:", ex)
     ext = anclar_pausas(guion, beats, ext)
     for i, b in enumerate(beats):  # control: una frase dicha mucho más rápido o lento que lo esperado suele ser balbuceo
         ref_d, d = b.get("_ref_dur", 0), b["t_end"] - b["t_speech"]
@@ -275,8 +294,12 @@ def synth_external(guion, beats, path):
 def anclar_pausas(guion, beats, ext):
     """v3: el DTW contra Kokoro a veces corre un cambio de frase 1-2 s (si la voz dice el texto distinto: años,
     siglas). Acá cada cambio de beat se ancla a una pausa real del audio (la que mejor coincide, en orden), las
-    palabras de cada beat se reacomodan entre sus pausas y cada pausa entre frases se estira hasta `pausa_frases`
-    segundos (por defecto 0,42), así la voz respira y el corte de escena cae en el silencio."""
+    palabras de cada beat se reacomodan entre sus pausas y cada pausa entre frases queda entre `pausa_frases`
+    (mínimo, por defecto 0,14 s) y `pausa_max` (máximo, por defecto 0,30 s), así el corte de escena cae en un
+    silencio corto. v3.4 (ritmo, pedido de Tob del 26/12/2026: "que no haya pausas innecesarias"): antes cada
+    pausa se estiraba a 0,42 s y nada se recortaba; ahora cualquier silencio de la voz más largo que `pausa_max`
+    se recorta a esa medida, quitando el centro del silencio (no se come ninguna palabra). `"pausa_max": 0` no
+    recorta nada; para dejar una pausa de suspenso a propósito, subí `pausa_max` en ese guion."""
     import numpy as np, librosa
     n = len(beats)
     if n < 2 or guion.get("pausa_frases") == 0:
@@ -313,8 +336,10 @@ def anclar_pausas(guion, beats, ext):
     moved = [abs((a + b) / 2 - e) for (a, b), e in zip(anchors, est)]
     if max(moved) > 0.25:
         print(f"VOZ anclada a pausas reales: {sum(x > 0.25 for x in moved)} cambio(s) de frase corregido(s), máx {max(moved):.2f} s")
-    # reacomodar palabras de cada beat entre sus pausas
+    # reacomodar palabras de cada beat entre sus pausas (con tiempos exactos de `voz_palabras` no hace falta: ya están donde suenan)
     for i, b in enumerate(beats):
+        if guion.get("_tiempos_exactos"):
+            break
         a0 = anchors[i - 1][1] if i > 0 else b["t_speech"]
         a1 = anchors[i][0] if i < n - 1 else b["t_end"]
         o0, o1 = b["t_speech"], b["t_end"]
@@ -324,28 +349,53 @@ def anclar_pausas(guion, beats, ext):
         for w in b["words"]:
             w["t0"], w["t1"] = max(a0, min(a1, f(w["t0"]))), max(a0, min(a1, f(w["t1"])))
         b["t_speech"], b["t_end"] = a0, a1
-    # estirar cada pausa entre frases hasta `pausa_frases`
-    P = float(guion.get("pausa_frases", 0.42))
+    # cada pausa entre frases: como mínimo `pausa_frases`; ningún silencio de más de `pausa_max`
+    P = float(guion.get("pausa_frases", 0.14))
+    PM = float(guion.get("pausa_max", 0.30))
     if any((b.get("escena") or {}).get("tipo") == "presentador" for b in beats):
-        P = 0  # con avatar no se estira: los labios van pegados al audio original
-    cuts, shift, out, prev = [], 0.0, [], 0
-    for i, (a, b) in enumerate(anchors):
-        add = max(0.0, P - (b - a))
-        if add <= 0.005:
-            continue
-        mid = int((a + b) / 2 * SR)
-        out += [ext[prev:mid], np.zeros(int(add * SR), dtype=np.float32)]
-        prev = mid
-        cuts.append(((a + b) / 2, add))
-    out.append(ext[prev:])
-    if not cuts:
+        P, PM = 0, 0  # con avatar no se toca: los labios van pegados al audio original
+    if PM > 0:
+        PM = max(PM, P)
+    anc = set(anchors)
+    edits = []  # (centro del silencio en s, delta en s): delta > 0 agrega silencio, delta < 0 lo quita
+    for (a, b) in gaps:
+        d = b - a
+        if (a, b) in anc and P - d > 0.005:
+            edits.append(((a + b) / 2, P - d))
+        elif PM > 0 and d - PM > 0.02:
+            edits.append(((a + b) / 2, PM - d))
+    if not edits:
         return ext
+    out, prev = [], 0
+    for c, dl in edits:
+        if dl > 0:
+            mid = int(c * SR)
+            out += [ext[prev:mid], np.zeros(int(dl * SR), dtype=np.float32)]
+            prev = mid
+        else:
+            out.append(ext[prev:int((c + dl / 2) * SR)])
+            prev = int((c - dl / 2) * SR)
+    out.append(ext[prev:])
     def sh(t):
-        return t + sum(add for c, add in cuts if t > c)
+        s_ = 0.0
+        for c, dl in edits:
+            if dl > 0:
+                if t > c:
+                    s_ += dl
+            else:
+                r0, r1 = c + dl / 2, c - dl / 2  # tramo quitado
+                if t >= r1:
+                    s_ += dl
+                elif t > r0:
+                    s_ -= t - r0  # un tiempo que caía dentro del tramo quitado queda pegado al corte
+        return t + s_
     for b in beats:
         b["t_speech"], b["t_end"] = sh(b["t_speech"]), sh(b["t_end"])
         for w in b["words"]:
             w["t0"], w["t1"] = sh(w["t0"]), sh(w["t1"])
+    quitado = -sum(dl for _, dl in edits if dl < 0)
+    if quitado > 0.05:
+        print(f"VOZ pausas recortadas: {sum(dl < 0 for _, dl in edits)} silencio(s) de más de {PM:.2f} s, {quitado:.1f} s menos")
     return np.concatenate(out)
 
 
@@ -821,7 +871,15 @@ def scene_html(sid, b, D):
     if t == "ilustracion":
         # escena a medida (v3): SVG/HTML propio + animación GSAP propia; `{id}` se reemplaza por el id de la escena
         css = (e.get("css") or "").replace("{id}", p)
-        return (f'<div class="il-wrap" id="{p}-il">{(e.get("html") or "").replace("{id}", p)}</div>'
+        vid = ""
+        v = e.get("video")
+        if isinstance(v, dict) and v.get("_src"):
+            # v3.2: clip de video mudo a pantalla completa debajo del dibujo (plano generado aparte). prepare_clips ya lo
+            # recortó a la duración de la escena, así que arranca en 0.
+            vid = (f'<div class="il-vid" id="{p}-vw"><img class="pv-poster" src="{v.get("_poster", "")}" alt=""/>'
+                   f'<video class="pv-vid" id="{p}-v" src="{v["_src"]}" muted playsinline data-start="{b["t0"]}" '
+                   f'data-duration="{round(max(0.1, b["t1"] - b["t0"]), 3)}" data-media-start="0" data-track-index="6" data-volume="0"></video></div>')
+        return (f'<div class="il-wrap" id="{p}-il">{vid}{(e.get("html") or "").replace("{id}", p)}</div>'
                 + (f"<style>{css}</style>" if css else ""))
     if t in ("sitio", "carrusel", "muro", "notificaciones", "caos", "planilla", "logo", "cuenta"):
         return scene_html_marca(sid, b, D)
@@ -2184,6 +2242,7 @@ font-size:22px;letter-spacing:.16em;color:#fff;opacity:0}
 /* escena `ilustracion` (v3): dibujo propio a pantalla completa */
 .il-wrap{position:absolute;inset:0;overflow:hidden}
 .il-wrap>svg{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.il-vid{position:absolute;inset:0;overflow:hidden;background:#000}
 .sub-bloque .cap:not(.low),.sub-karaoke .cap:not(.low){text-shadow:0 6px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35)}
 .tema-claro .cap,.tema-estudio .cap,.tema-poster .cap{text-shadow:none!important}
 /* subtítulos `bloque`: 1 a 3 palabras grandes en mayúsculas; la clave va en el color de acento */
@@ -3526,6 +3585,52 @@ ENGLISH = {"claude", "chatgpt", "openai", "google", "microsoft", "gemini", "what
            "github", "vercel", "supabase", "mercadolibre", "business", "pro", "enterprise", "team", "plus", "max", "agents"}
 
 
+def ritmo(guion, beats, D, voice=None):
+    """v3.4: mide el ritmo del reel armado (regla de Tob del 26/12/2026: videos rápidos, sin pausas de más).
+    Devuelve (línea de resumen, avisos). Una escena puede declarar `"cortes": n` si adentro cambia de plano n veces
+    (cámara que salta, otro clip): cuenta como n + 1 planos. `"ritmo": false` en el guion apaga los avisos."""
+    esc = [(b["t0"], b["t1"], 1 + int((b.get("escena") or {}).get("cortes", 0) or 0)) for b in beats]
+    planos = sum(n for _, _, n in esc)
+    ws = [w for b in beats for w in b.get("words", [])]
+    habl = sum(len(str(w.get("pron", "")).split()) or 1 for w in ws)
+    dur_voz = (ws[-1]["t1"] - ws[0]["t0"]) if len(ws) > 1 else 0
+    pps = habl / dur_voz if dur_voz > 0 else 0
+    huecos = [(ws[i + 1]["t0"] - ws[i]["t1"], ws[i]["t1"]) for i in range(len(ws) - 1)]
+    if voice is not None and len(ws) > 1:  # el silencio se mide en el audio: sin `voz_palabras` los tiempos por palabra son aproximados
+        try:
+            import librosa
+            a, b = int(ws[0]["t0"] * SR), int(ws[-1]["t1"] * SR)
+            v = librosa.effects.split(voice[a:b], top_db=34, frame_length=1024, hop_length=240)
+            huecos = [((y0 - x1) / SR, (a + x1) / SR) for (_, x1), (y0, _) in zip(v[:-1], v[1:])]
+        except Exception:
+            pass
+    hmax, hen = max(huecos) if huecos else (0, 0)
+    linea = f"RITMO {planos} planos en {D:.1f} s (uno cada {D / max(planos, 1):.1f} s)"
+    if pps:
+        linea += f" · voz {pps:.1f} palabras/s · silencio más largo {hmax:.2f} s"
+    av = []
+    if guion.get("ritmo") is False:
+        return linea, av
+    cierre = beats[-1]["escena"]["tipo"] == "cierre"
+    for i, (t0, t1, n) in enumerate(esc, 1):
+        if cierre and i == len(esc):
+            continue
+        if (t1 - t0) / n > 3.05:
+            av.append(f"ritmo: la escena {i} deja el mismo plano {(t1 - t0) / n:.1f} s (máximo 3): partí la frase en dos, "
+                      f"o cambiá de plano adentro y declaralo con \"cortes\"")
+    if D / max(planos, 1) > 2.3:
+        av.append(f"ritmo: un plano cada {D / max(planos, 1):.1f} s (lo buscado: uno cada 2 s o menos)")
+    if pps and pps < 2.7:
+        av.append(f"ritmo: la voz va a {pps:.1f} palabras por segundo (lo buscado: 2,8 o más): sacá palabras o subí la velocidad de la voz")
+    if hmax > 0.45:
+        av.append(f"ritmo: hay un silencio de {hmax:.2f} s a los {hen:.1f} s (máximo 0,45)")
+    if ws and ws[0]["t0"] > 0.35 and not guion.get("pausa_inicial"):
+        av.append(f"ritmo: la voz arranca a los {ws[0]['t0']:.2f} s (tiene que arrancar antes de 0,3)")
+    if ws and not cierre and D - ws[-1]["t1"] > 1.0:
+        av.append(f"ritmo: quedan {D - ws[-1]['t1']:.1f} s sin voz al final (máximo 1)")
+    return linea, av
+
+
 def validar(guion, historial=None):
     """Revisa el guion antes de gastar tiempo en voz y render. Devuelve (errores, avisos)."""
     err, warn = [], []
@@ -3533,6 +3638,7 @@ def validar(guion, historial=None):
     if not beats:
         return ["el guion no tiene beats"], []
     tipos = []
+    _habladas = 0  # v3.4: palabras dichas en todo el guion
     if guion.get("subtitulos") and guion["subtitulos"] not in SUB_MODOS:
         err.append(f"subtitulos '{guion['subtitulos']}' no existe ({', '.join(SUB_MODOS)})")
     if guion.get("fish") and not (guion["fish"] or {}).get("voice_id"):
@@ -3559,6 +3665,13 @@ def validar(guion, historial=None):
                 warn.append(f"beat {i}: '{{{_cap}|{_pron}}}': la voz junta 'i a' y suena 'i'; usá 'inteligencia artificial'")
         if txt.count("*") // 2 > 2:
             warn.append(f"beat {i}: más de 2 palabras clave; si todo está destacado, nada lo está")
+        # v3.4 (ritmo): se controla antes de generar la voz, que es lo que cuesta créditos
+        _n = len(re.sub(r"\{[^|}]*\|([^}]*)\}", r"\1", txt).replace("*", " ").split())
+        _habladas += _n
+        _planos = 1 + int(e.get("cortes", 0) or 0)
+        if guion.get("ritmo") is not False and t != "cierre" and _n / _planos > 9:
+            warn.append(f"ritmo: el beat {i} tiene {_n} palabras en un solo plano (máximo 9, unos 3 s): partilo en dos beats "
+                        f"o cambiá de plano adentro y declaralo con \"cortes\"")
         plano = re.sub(r"\{[^}]*\}", " ", txt)
         for w in re.findall(r"[@\w./+-]+", plano):
             wl = w.strip(".,;:!?¿¡").lower()
@@ -3631,6 +3744,9 @@ def validar(guion, historial=None):
             same = mine & set(t for t in last.get("escenas", []) if t != "cierre")
             if mine and len(same) / len(mine) > 0.7:
                 warn.append(f"{len(same)} de {len(mine)} escenas repiten las del reel anterior; cambiá algunas")
+    _tot = _habladas
+    if guion.get("ritmo") is not False and not guion.get("duracion") and _tot > 90:
+        warn.append(f"ritmo: el guion tiene {_tot} palabras (para 20 a 30 s van de 60 a 85): sacá lo que no aporte un dato nuevo")
     return err, warn
 
 
@@ -3695,6 +3811,36 @@ def prepare_presentador(guion, beats, work, guion_dir):
         e["_src"], e["_poster"] = "assets/" + name, f"assets/presentador{i}.jpg"
         e["_dur"] = float(pr.stdout.strip() or 0)
         e["_trim0"] = float(guion.get("_trim0", 0))
+
+
+def prepare_clips(guion, beats, work, guion_dir, D):
+    """v3.2: clips de video para escenas `ilustracion` con `video` {archivo, desde, hasta, velocidad}. Recorta el tramo, lo
+    lleva a 1080x1920 y lo deja con la duración de la escena (si el tramo es más corto, lo pasa un poco más lento)."""
+    n = len(beats)
+    for i, b in enumerate(beats):
+        e = b["escena"]; v = e.get("video")
+        if e["tipo"] != "ilustracion" or not isinstance(v, dict):
+            continue
+        src = v["archivo"] if os.path.isabs(v["archivo"]) else os.path.join(guion_dir, v["archivo"])
+        if not os.path.exists(src):
+            print(f"ERROR beat {i + 1}: no existe el video {src}")
+            sys.exit(2)
+        t0 = 0.0 if i == 0 else round(b["t_speech"] - 0.22, 3)
+        t1 = round(D, 3) if i == n - 1 else round(beats[i + 1]["t_speech"] - 0.18, 3)
+        need = (t1 - t0) + 0.3
+        a = float(v.get("desde", 0)); z = float(v.get("hasta", a + need))
+        have = max(0.2, z - a)
+        vel = float(v["velocidad"]) if v.get("velocidad") else max(0.6, min(1.0, have / need))
+        os.makedirs(os.path.join(work, "assets"), exist_ok=True)
+        name = f"clip{i + 1}.mp4"; dst = os.path.join(work, "assets", name)
+        vf = (f"setpts=PTS/{vel:.4f},fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:5:5:0.0,"
+              "tpad=stop_mode=clone:stop_duration=2,format=yuv420p")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{have:.3f}", "-i", src, "-vf", vf, "-an",
+                        "-t", f"{need + 0.5:.3f}", "-c:v", "libx264", "-preset", "fast", "-crf", "15", "-x264-params", "keyint=1", dst], check=True)
+        poster = os.path.join(work, "assets", f"clip{i + 1}.jpg")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", dst, "-frames:v", "1", "-q:v", "2", poster], check=True)
+        v["_src"], v["_poster"] = "assets/" + name, f"assets/clip{i + 1}.jpg"
+        print(f"CLIP beat {i + 1}: {a:.2f}-{z:.2f} s a {vel:.2f}x para una escena de {t1 - t0:.2f} s")
 
 
 def media_refs(e):
@@ -3839,6 +3985,8 @@ def main():
     for b in guion.get("beats", []):  # imágenes locales: si cambian, se vuelve a armar
         e = b.get("escena") or {}
         loc = e.get("archivo") if e.get("tipo") == "imagen" else (e.get("video") if e.get("tipo") == "presentador" else None)
+        if e.get("tipo") == "ilustracion" and isinstance(e.get("video"), dict):
+            loc = e["video"].get("archivo")
         if loc:
             ip = loc if os.path.isabs(loc) else os.path.join(guion_dir, loc)
             if os.path.exists(ip):
@@ -3897,17 +4045,26 @@ def main():
         shutil.copy(os.path.join(HERE, "gsap.min.js"), os.path.join(work, "assets", "gsap.min.js"))
         prepare_images(guion, beats, work, guion_dir)
         prepare_presentador(guion, beats, work, guion_dir)
+        prepare_clips(guion, beats, work, guion_dir, D)
         prepare_media(guion, beats, work, guion_dir)
         open(os.path.join(work, "index.html"), "w").write(build_html(guion, beats, groups, D))
         open(os.path.join(work, "meta.json"), "w").write('{"id":"reel","name":"reel"}')
         mix_audio(work, voice, D, beats, groups, guion)
         tema = guion.get("tema") if guion.get("tema") in THEMES else "noche"
-        json.dump({"duracion": D, "tema": tema, "semilla": seed_of(guion), "escenas": [[b["escena"]["tipo"], b["t0"], b["t1"]] for b in beats]},
+        r_linea, r_avisos = ritmo(guion, beats, D, voice)
+        json.dump({"duracion": D, "tema": tema, "semilla": seed_of(guion), "escenas": [[b["escena"]["tipo"], b["t0"], b["t1"]] for b in beats],
+                   "ritmo": r_linea, "ritmo_avisos": r_avisos},
                   open(os.path.join(work, "tiempos.json"), "w"), indent=1)
         open(os.path.join(work, ".key"), "w").write(key)
         print("WORK", work, "DUR", D)
-    if not 35 <= D <= 62:
-        print(f"AVISO dura {D} s (lo recomendado es 40 a 55)")
+    dmin, dmax = guion.get("duracion") or (18, 32)  # v3.4: antes 40 a 55 s; un video más largo a pedido lo declara en el guion
+    if not dmin <= D <= dmax:
+        print(f"AVISO dura {D} s (lo recomendado es 20 a 30; si este video tiene que ser más largo, poné \"duracion\": [mín, máx] en el guion)")
+    _t = json.load(open(os.path.join(work, "tiempos.json")))
+    if _t.get("ritmo"):
+        print(_t["ritmo"])
+        for a in _t.get("ritmo_avisos", []):
+            print("AVISO", a)
     if "--solo-html" in sys.argv:
         return
     env = browser_env()
