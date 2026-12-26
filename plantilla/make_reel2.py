@@ -562,6 +562,7 @@ def caption_groups(beats, modo="clasico"):
         for w in b["words"]:
             w["_low"] = b["escena"]["tipo"] == "presentador"
         cur = []
+        start = len(groups)
         for w in b["words"]:
             n = sum(len(x["cap"]) + 1 for x in cur) + len(w["cap"])
             if cur and (len(cur) >= max_w or n > max_c):
@@ -572,6 +573,12 @@ def caption_groups(beats, modo="clasico"):
                 groups.append(cur); cur = []
         if cur:
             groups.append(cur)
+        # v3.4.1: en `bloque`, un plano no termina con una palabra suelta ("ASÍ MURIERON AL" + "MENOS"): se lleva la última
+        # palabra del grupo anterior ("ASÍ MURIERON" + "AL MENOS"), salvo que ahí cierre una frase.
+        if (modo == "bloque" and len(groups) - start >= 2 and len(groups[-1]) == 1 and len(groups[-2]) >= 3
+                and groups[-2][-1]["cap"][-1] not in ".?!:;…,"
+                and len(groups[-2][-1]["cap"]) + 1 + len(groups[-1][0]["cap"]) <= max_c):
+            groups[-1].insert(0, groups[-2].pop())
     for i, g in enumerate(groups):
         nxt = groups[i + 1][0]["t0"] if i + 1 < len(groups) else g[-1]["t1"] + 0.4
         g_end = min(nxt, g[-1]["t1"] + 0.55)
@@ -2249,6 +2256,7 @@ font-size:22px;letter-spacing:.16em;color:#fff;opacity:0}
 .sub-bloque .cap:not(.low){top:250px;font-size:88px;overflow-wrap:anywhere;line-height:1.02;letter-spacing:-.025em;text-transform:uppercase}
 .sub-bloque .cap .kb,.sub-karaoke .cap .kb{display:none}
 .sub-bloque .kw,.sub-karaoke .kw{padding:0;margin:0}
+.sub-bloque .kw{display:inline;white-space:normal}  /* v3.4.1: una clave de dos palabras largas baja de línea en vez de salirse del cuadro */
 /* subtítulos `karaoke`: frase apagada y una pastilla de color en la palabra que suena */
 .sub-karaoke .cap:not(.low){font-size:68px;line-height:1.32}
 .sub-karaoke .cap:not(.low) .w{padding:0 .14em;border-radius:14px;margin:0 -.03em}
